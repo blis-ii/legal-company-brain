@@ -9,7 +9,7 @@ Clique em **Use this template** para criar o repositório do seu time.
 | Camada | Tecnologia |
 |---|---|
 | Backend | Python 3.12, FastAPI, pytest, ruff |
-| Frontend | Next.js 15, React 19, TypeScript |
+| Frontend | React 19, Vite, TypeScript |
 | CI | GitHub Actions: lint, testes e build a cada PR |
 | CD | Imagens Docker publicadas no GHCR a cada push na `main` |
 

@@ -37,8 +37,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - name: Type check
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
         run: npm run lint
+      - name: Type check
+        run: npm run typecheck
       - name: Build
         run: npm run build
