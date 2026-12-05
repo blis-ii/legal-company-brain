@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de qualquer tarefa. Ele diz o que é o projeto, o que já existe, o que foi decidido e qual é o próximo passo. **Atualize a seção "Estado atual" ao terminar uma etapa.**
 >
-> Última atualização: 05/12/2026, fim da tarde (etapas 1 a 5 na `main` pelo PR #14; placar com DeepSeek medido).
+> Última atualização: 05/12/2026, noite (PRs #17 das citações e #18 da busca híbrida já na `main`; PR #19 do README aberto).
 
 ## 1. O projeto em uma frase
 
@@ -29,15 +29,13 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 
 | Branch | Conteúdo | Estado |
 |---|---|---|
-| `main` | Etapas 1 a 5 (PR #14, vindo de `feat/ingestao`) | **base atual**, CI verde |
+| `main` | Etapas 1 a 5 (PR #14), citações/juiz (PR #17) e busca híbrida (PR #18) | **base atual**, CI verde |
 | `feat/frontend-react-vite` | Frontend migrado de Next.js para React + Vite | PR #15 aberto, com o time humano; precisa mandar `{question, pessoa}` ao `/ask` |
-| `docs/readme` | README do Legal Company Brain, hook que bloqueia push na `main`, este arquivo | PR para a `main` |
+| `docs/readme` | README do Legal Company Brain, hook que bloqueia push na `main`, este arquivo | PR #19 aberto |
 | `feat/login-escritorio` | `POST /sessao {email}` → token; pessoa só pelo `Authorization: Bearer`; escritório vindo do banco | pronta, 149 testes (sessão template-50); login sem senha (demo) |
 | `feat/deploy-aws` | Deploy na AWS (EC2), sobre a `feat/central` | pronta; republicar só depois do merge |
 | `feat/cerebro-mcp` | Provedor Bedrock (`LLM_PROVIDER=bedrock`) e rota `/mcp` | pronta, 161 testes (sessão template-59) |
 | `feat/central` | Sobre a `feat/cerebro-mcp`; token obrigatório em todos os endpoints | pronta, 183 testes (sessão template-50) |
-| `feat/busca-melhor` | Busca híbrida no motor de contexto (placar DeepSeek 14 → 18/21) | pronta, 141 testes (sessão template-19) |
-| `fix/renumerar-citacoes` | Citações `[n]` na ordem de `sources`; juiz acha o JSON no meio do texto | pronta (sessão template-19) |
 
 ## 4. Estado atual
 
@@ -47,10 +45,10 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 | 2. Ingestão e normalização | ✅ pronta em `feat/ingestao` |
 | 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/context-engine`, PR #15) indexa |
 | 4. Motor de contexto | ✅ `app/agente/contexto.py`: busca por pasta, conferência dupla no nosso banco, fatos de vigência de `grade.json` |
-| 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock`: 19/21 fontes certas, 0/2 abstenções. **DeepSeek (chave real): 14/21 fontes certas, 2/2 abstenções**; as perdas eram abstenções porque a busca não trazia a cláusula certa. Com a busca híbrida da `feat/busca-melhor` (100 candidatos reordenados por vetor + palavras + contrato citado): **18/21 fontes, 2/2 abstenções** (faltam Q3, Q9 e Q25) |
+| 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock`: 19/21 fontes certas, 0/2 abstenções. **DeepSeek (chave real): 14/21 fontes certas, 2/2 abstenções**; as perdas eram abstenções porque a busca não trazia a cláusula certa. A busca híbrida do PR #18 (100 candidatos reordenados por vetor + palavras + contrato citado) subiu para **18/21 fontes, 2/2 abstenções** (faltam Q3, Q9 e Q25). As citações `[n]` seguem a ordem de `sources` e o juiz tolera texto em volta do JSON (PR #17) |
 | 6. Interface e auditoria | ⬜ não começou. **O `/ask` agora exige `pessoa`**: o frontend precisa mandar `{question, pessoa}` |
 
-**Próximo passo:** o dono envia e abre os PRs, nesta ordem: `docs/readme`, `feat/busca-melhor`, `fix/renumerar-citacoes`, depois `feat/login-escritorio` → `feat/cerebro-mcp` → `feat/central` → `feat/deploy-aws`; republicar a EC2 depois do merge; ajustar o frontend (PR #15) ao login; etapa 6. A API não lê o `.env` sozinha: carregue com `set -a; . ./.env; set +a` antes do `scripts/preparar_demo.sh`.
+**Próximo passo:** o dono abre os PRs, nesta ordem: `feat/login-escritorio` → `feat/cerebro-mcp` → `feat/central` → `feat/deploy-aws`; republicar a EC2 depois do merge; ajustar o frontend (PR #15) ao login; etapa 6. A API não lê o `.env` sozinha: carregue com `set -a; . ./.env; set +a` antes do `scripts/preparar_demo.sh`.
 
 ### O que existe em `feat/ingestao` (backend, Python 3.12 + FastAPI + SQLite)
 
