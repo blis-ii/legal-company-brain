@@ -28,10 +28,6 @@ RAIZ = Path(__file__).resolve().parents[2]
 SEED = RAIZ / "data" / "seed.json"
 
 
-def _escritorio() -> str:
-    return os.environ.get("ESCRITORIO_NOME", "SILVA ADVOGADOS")
-
-
 def abrir_banco() -> sqlite3.Connection:
     conn = db.conectar(os.environ.get("DB_PATH", "blis.db"))
     vazio = conn.execute("SELECT COUNT(*) FROM pessoas").fetchone()[0] == 0
@@ -52,7 +48,7 @@ def get_pasta_emails() -> Path:
     return Path(os.environ.get("EMAILS_DIR", RAIZ / "data" / "emails"))
 
 
-def sincronizar_imap(conn: sqlite3.Connection) -> Resumo:
+def sincronizar_imap(conn: sqlite3.Connection, escritorio: str) -> Resumo:
     from app.ingestao.leitor_imap import ler_imap
 
     faltando = [v for v in ("IMAP_HOST", "IMAP_USER", "IMAP_PASSWORD") if not os.environ.get(v)]
@@ -62,16 +58,18 @@ def sincronizar_imap(conn: sqlite3.Connection) -> Resumo:
         os.environ["IMAP_HOST"],
         os.environ["IMAP_USER"],
         os.environ["IMAP_PASSWORD"],
-        _escritorio(),
+        escritorio,
     )
-    return ingerir(conn, msgs, _escritorio())
+    return ingerir(conn, msgs, escritorio)
 
 
 async def _polling(segundos: float) -> None:
     def rodada() -> None:
         conn = abrir_banco()
         try:
-            log.info("polling IMAP: %s", sincronizar_imap(conn))
+            # Sem ninguém logado no polling: cada escritório do banco lê os e-mails do seu assunto.
+            for escritorio in db.escritorios(conn):
+                log.info("polling IMAP %s: %s", escritorio, sincronizar_imap(conn, escritorio))
         finally:
             conn.close()
 
@@ -94,7 +92,7 @@ async def lifespan(_app: FastAPI):
             await tarefa
 
 
-app = FastAPI(title="BLIS II API", lifespan=lifespan)
+app = FastAPI(title="Spinal API", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -112,6 +110,43 @@ class AskResponse(BaseModel):
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# ---------- Sessão: nomes lidos do banco a cada requisição ----------
+
+
+@app.get("/sistema")
+def sistema(conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> dict[str, str]:
+    return {"nome": db.sistema_nome(conn)}
+
+
+class SessaoRequest(BaseModel):
+    email: str
+
+
+class Sessao(BaseModel):
+    pessoa: int
+    nome: str
+    papel: str
+    escritorio: str | None
+    sistema: str
+    pastas: list[str]
+
+
+@app.post("/sessao", response_model=Sessao)
+def sessao(req: SessaoRequest, conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> Sessao:
+    """Identifica a pessoa pelo e-mail (demo: sem senha). Não concede acesso: pasta é pasta."""
+    p = db.pessoa_por_email(conn, req.email)
+    if p is None:
+        raise HTTPException(401, "e-mail não cadastrado")
+    return Sessao(
+        pessoa=p["id"],
+        nome=p["nome"],
+        papel=p["papel"],
+        escritorio=db.escritorio_da_pessoa(conn, p["id"]),
+        sistema=db.sistema_nome(conn),
+        pastas=db.pastas_da_pessoa(conn, p["id"]) or [],
+    )
 
 
 # ---------- Etapas 4 e 5: motor de contexto e agente ----------
@@ -181,17 +216,24 @@ PastaEmails = Annotated[Path, Depends(get_pasta_emails)]
 def sincronizar(
     conn: Conn,
     pasta: PastaEmails,
+    pessoa: int,
     origem: Literal["imap", "eml"] = "eml",
 ) -> dict[str, int]:
+    """Sincroniza como a pessoa logada: o escritório dela decide como o assunto é lido."""
+    if db.pastas_da_pessoa(conn, pessoa) is None:
+        raise HTTPException(403, "pessoa desconhecida")
+    escritorio = db.escritorio_da_pessoa(conn, pessoa)
+    if escritorio is None:
+        raise HTTPException(409, "pessoa sem escritório cadastrado")
     if origem == "imap":
         try:
-            resumo = sincronizar_imap(conn)
+            resumo = sincronizar_imap(conn, escritorio)
         except HTTPException:
             raise
         except Exception as e:
             raise HTTPException(502, f"falha ao ler o IMAP: {type(e).__name__}") from e
     else:
-        resumo = ingerir(conn, ler_pasta_eml(pasta), _escritorio())
+        resumo = ingerir(conn, ler_pasta_eml(pasta), escritorio)
     return asdict(resumo)
 
 

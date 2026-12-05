@@ -1,5 +1,18 @@
 {
   "_aviso": "Dados SINTETICOS para a demo do BLIS II. Nenhum cliente ou contrato real.",
+  "configuracao": {
+    "sistema_nome": "Spinal"
+  },
+  "escritorios": [
+    {
+      "nome": "SILVA ADVOGADOS",
+      "dominio": "silva-adv.example"
+    },
+    {
+      "nome": "LINS & MORAES",
+      "dominio": "linsmoraes.example"
+    }
+  ],
   "pastas": [
     "Empresarial",
     "Imobiliário",

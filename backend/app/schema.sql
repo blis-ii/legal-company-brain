@@ -3,6 +3,18 @@
 --        docs/superpowers/specs/2026-12-05-validacao-design.md
 -- Datas em texto ISO-8601 com fuso.
 
+-- ---------- Configuração e escritórios (lidos a cada requisição: trocar aqui vale na hora) ----------
+CREATE TABLE IF NOT EXISTS configuracao (
+    chave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS escritorios (
+    id      INTEGER PRIMARY KEY,
+    nome    TEXT NOT NULL UNIQUE,   -- o que vem antes do primeiro " - " no assunto dos e-mails
+    dominio TEXT NOT NULL UNIQUE    -- domínio do e-mail de login das pessoas do escritório
+);
+
 -- ---------- Acesso (por pasta, não por hierarquia) ----------
 CREATE TABLE IF NOT EXISTS pastas (
     id   INTEGER PRIMARY KEY,
@@ -13,7 +25,8 @@ CREATE TABLE IF NOT EXISTS pessoas (
     id    INTEGER PRIMARY KEY,
     nome  TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
-    papel TEXT NOT NULL CHECK (papel IN ('advogado', 'estagiario', 'admin'))  -- informativo, não define acesso
+    papel TEXT NOT NULL CHECK (papel IN ('advogado', 'estagiario', 'admin')),  -- informativo, não define acesso
+    escritorio_id INTEGER REFERENCES escritorios(id)  -- o escritório não define acesso: pasta é pasta
 );
 
 CREATE TABLE IF NOT EXISTS acessos (

@@ -27,10 +27,23 @@ def _id(conn: sqlite3.Connection, tabela: str, coluna: str, valor: str) -> int:
     return conn.execute(f"SELECT id FROM {tabela} WHERE {coluna} = ?", (valor,)).fetchone()[0]
 
 
+def _dominio(email: str) -> str:
+    return email.strip().lower().rpartition("@")[2]
+
+
 def carregar_seed(conn: sqlite3.Connection, caminho: Path) -> None:
     """Carrega o seed sintético. Idempotente: pode rodar várias vezes."""
     seed = json.loads(Path(caminho).read_text(encoding="utf-8"))
     with conn:
+        for chave, valor in seed.get("configuracao", {}).items():
+            conn.execute(
+                "INSERT OR IGNORE INTO configuracao (chave, valor) VALUES (?, ?)", (chave, valor)
+            )
+        for e in seed.get("escritorios", []):
+            conn.execute(
+                "INSERT OR IGNORE INTO escritorios (nome, dominio) VALUES (?, ?)",
+                (e["nome"], e["dominio"].lower()),
+            )
         for nome in seed["pastas"]:
             conn.execute("INSERT OR IGNORE INTO pastas (nome) VALUES (?)", (nome,))
         for p in seed["pessoas"]:
@@ -39,6 +52,11 @@ def carregar_seed(conn: sqlite3.Connection, caminho: Path) -> None:
                 (p["nome"], p["email"].lower(), p["papel"]),
             )
             pessoa_id = _id(conn, "pessoas", "email", p["email"].lower())
+            conn.execute(
+                "UPDATE pessoas SET escritorio_id ="
+                " (SELECT id FROM escritorios WHERE dominio = ?) WHERE id = ?",
+                (_dominio(p["email"]), pessoa_id),
+            )
             for pasta in p["pastas"]:
                 conn.execute(
                     "INSERT OR IGNORE INTO acessos (pessoa_id, pasta_id) VALUES (?, ?)",
@@ -320,3 +338,30 @@ def fila_revisao(conn: sqlite3.Connection, pessoa_id: int) -> list[dict]:
         " WHERE v.status <> 'confirmado' ORDER BY m.data, m.id"
     ).fetchall()
     return [_mensagem_dict(conn, m) for m in msgs]
+
+
+# ---------- Sessão: nome do sistema e do escritório, sempre lidos do banco ----------
+
+
+def sistema_nome(conn: sqlite3.Connection) -> str:
+    r = conn.execute("SELECT valor FROM configuracao WHERE chave = 'sistema_nome'").fetchone()
+    return r[0] if r else "Spinal"
+
+
+def escritorio_da_pessoa(conn: sqlite3.Connection, pessoa_id: int) -> str | None:
+    """Nome do escritório da pessoa; None se a pessoa não existe ou não tem escritório."""
+    r = conn.execute(
+        "SELECT e.nome FROM pessoas p JOIN escritorios e ON e.id = p.escritorio_id WHERE p.id = ?",
+        (pessoa_id,),
+    ).fetchone()
+    return r[0] if r else None
+
+
+def escritorios(conn: sqlite3.Connection) -> list[str]:
+    return [r[0] for r in conn.execute("SELECT nome FROM escritorios ORDER BY id")]
+
+
+def pessoa_por_email(conn: sqlite3.Connection, email: str) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT id, nome, papel FROM pessoas WHERE email = ?", (email.strip().lower(),)
+    ).fetchone()
