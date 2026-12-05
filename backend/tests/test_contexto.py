@@ -1,0 +1,111 @@
+from pathlib import Path
+
+import pytest
+
+from app import db
+from app.agente.busca import Trecho
+from app.agente.contexto import carregar_grade, montar_contexto
+
+RAIZ = Path(__file__).resolve().parents[2]
+SEED = RAIZ / "data" / "seed.json"
+GRADE = RAIZ / "data" / "spinal" / "grade.json"
+
+
+@pytest.fixture
+def conn():
+    c = db.conectar()
+    db.carregar_seed(c, SEED)
+    return c
+
+
+@pytest.fixture
+def grade() -> dict:
+    return carregar_grade(GRADE)
+
+
+def _pessoa(conn, nome: str) -> int:
+    return conn.execute("SELECT id FROM pessoas WHERE nome = ?", (nome,)).fetchone()[0]
+
+
+def _t(doc_id: str, tipo: str, pasta: str, contrato: str = "") -> Trecho:
+    return Trecho(
+        doc_id, tipo, pasta, f"{doc_id} título", "cl. 1.1", "", "", "texto", 0.9, False, contrato
+    )
+
+
+class Falso:
+    def __init__(self, *trechos: Trecho):
+        self.trechos = list(trechos)
+        self.pastas: list[str] | None = None
+
+    def buscar(self, pergunta, pastas, limite=8):
+        self.pastas = pastas
+        return list(self.trechos)
+
+
+def test_pastas_da_pessoa(conn):
+    assert set(db.pastas_da_pessoa(conn, _pessoa(conn, "Rafa"))) == {"ALFA", "ESCRITORIO"}
+    assert db.pastas_da_pessoa(conn, 999) is None
+
+
+def test_busca_recebe_as_pastas_da_pessoa(conn, grade):
+    b = Falso()
+    montar_contexto(conn, b, grade, "x", _pessoa(conn, "Rafa"))
+    assert set(b.pastas) == {"ALFA", "ESCRITORIO"}
+
+
+def test_conferencia_dupla(conn, grade):
+    b = Falso(_t("email_04_E4", "email", "BETA"), _t("C3", "contrato", "ALFA", "C3"))
+    ctx = montar_contexto(conn, b, grade, "teto da Frio Sul", _pessoa(conn, "Rafa"))
+    assert [t.doc_id for t in ctx.trechos] == ["C3"]
+
+
+def test_fato_da_celula(conn, grade):
+    b = Falso(_t("C2", "contrato", "ALFA", "C2"), _t("P2", "playbook", "ESCRITORIO"))
+    ctx = montar_contexto(conn, b, grade, "juros Embalix", _pessoa(conn, "Helena Lins"))
+    fato = next(f for f in ctx.fatos if f.titulo == "Grade de vigência, C2 × P2")
+    assert "Lei 14.905/2024" in fato.texto
+    assert "alerta de vigência" in fato.texto
+    assert "E3" in fato.texto
+
+
+def test_fato_de_email_pelo_contrato(conn, grade):
+    b = Falso(_t("email_05_E5", "email", "ALFA", "C4"), _t("P4", "playbook", "ESCRITORIO"))
+    ctx = montar_contexto(conn, b, grade, "incidente DataGuard", _pessoa(conn, "Helena Lins"))
+    fato = next(f for f in ctx.fatos if f.titulo == "Grade de vigência, C4 × P4")
+    assert "expirou" in fato.texto
+
+
+def test_fato_so_com_contrato(conn, grade):
+    b = Falso(_t("C4", "contrato", "ALFA", "C4"))
+    ctx = montar_contexto(conn, b, grade, "DataGuard", _pessoa(conn, "Helena Lins"))
+    celulas = [f for f in ctx.fatos if f.titulo.startswith("Grade de vigência, C4 ×")]
+    assert 1 <= len(celulas) <= 3
+
+
+def test_fato_da_posicao(conn, grade):
+    b = Falso(_t("P6", "playbook", "ESCRITORIO"), _t("P2", "playbook", "ESCRITORIO"))
+    ctx = montar_contexto(conn, b, grade, "assinatura", _pessoa(conn, "Rafa"))
+    p6 = next(f for f in ctx.fatos if f.titulo == "Vigência da posição P6")
+    p2 = next(f for f in ctx.fatos if f.titulo == "Vigência da posição P2")
+    assert "nenhuma alteração legal" in p6.texto
+    assert "Lei 14.905/2024" in p2.texto
+
+
+def test_fato_de_contrato_proibido_nao_entra(conn, grade):
+    conn.execute(
+        "INSERT INTO pessoas (nome, email, papel)"
+        " VALUES ('Só Beta', 'beta@x.example', 'estagiario')"
+    )
+    pid = _pessoa(conn, "Só Beta")
+    beta = conn.execute("SELECT id FROM pastas WHERE nome = 'BETA'").fetchone()[0]
+    conn.execute("INSERT INTO acessos (pessoa_id, pasta_id) VALUES (?, ?)", (pid, beta))
+    b = Falso(_t("C2", "contrato", "ALFA", "C2"), _t("email_04_E4", "email", "BETA"))
+    ctx = montar_contexto(conn, b, grade, "teto", pid)
+    assert [t.doc_id for t in ctx.trechos] == ["email_04_E4"]
+    assert ctx.fatos == []
+
+
+def test_pessoa_inexistente_erro(conn, grade):
+    with pytest.raises(PermissionError):
+        montar_contexto(conn, Falso(), grade, "x", 999)

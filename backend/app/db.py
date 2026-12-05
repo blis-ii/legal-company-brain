@@ -259,6 +259,20 @@ def pode_ver_contrato(conn: sqlite3.Connection, pessoa_id: int, contrato_id: int
     )
 
 
+def pastas_da_pessoa(conn: sqlite3.Connection, pessoa_id: int) -> list[str] | None:
+    """Nomes das pastas da pessoa; None se a pessoa não existe."""
+    if conn.execute("SELECT 1 FROM pessoas WHERE id = ?", (pessoa_id,)).fetchone() is None:
+        return None
+    return [
+        r[0]
+        for r in conn.execute(
+            "SELECT p.nome FROM acessos a JOIN pastas p ON p.id = a.pasta_id"
+            " WHERE a.pessoa_id = ? ORDER BY p.nome",
+            (pessoa_id,),
+        )
+    ]
+
+
 def ve_todas_as_pastas(conn: sqlite3.Connection, pessoa_id: int) -> bool:
     faltando = conn.execute(
         "SELECT COUNT(*) FROM pastas p WHERE NOT EXISTS"
