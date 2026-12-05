@@ -148,3 +148,11 @@ def test_juiz_aceita_texto_antes_do_json():
             return 'Analisando o rascunho:\n{"aprovado": true, "motivo": ""}\nFim.'
 
     assert julgar(Llm(), "x [1]", ["[1] y"]) == (True, "")
+
+
+def test_juiz_com_json_quebrado_vale_o_veredito_explicito():
+    class LLMQuebrado:
+        def gerar(self, sistema: str, usuario: str) -> str:
+            return '```json\n{"aprovado": true, "motivo": "diz "conforme" sem escapar"}\n```'
+
+    assert julgar(LLMQuebrado(), "R [1]", ["[1] (regra) G: status: conforme"]) == (True, "")
