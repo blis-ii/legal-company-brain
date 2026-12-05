@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -109,3 +110,24 @@ def test_fato_de_contrato_proibido_nao_entra(conn, grade):
 def test_pessoa_inexistente_erro(conn, grade):
     with pytest.raises(PermissionError):
         montar_contexto(conn, Falso(), grade, "x", 999)
+
+
+PROIBIDOS = ("BETA", "GAMA", "E4", "E6")
+
+
+def test_notas_nao_vazam_excecao_de_outra_pasta(conn, grade):
+    b = Falso(
+        _t("P1", "playbook", "ESCRITORIO"),
+        _t("C6", "contrato", "ALFA", "C6"),
+        _t("C3", "contrato", "ALFA", "C3"),
+    )
+    ctx = montar_contexto(conn, b, grade, "teto Pixel", _pessoa(conn, "Rafa"))
+    assert ctx.fatos, "precisa haver fato de C6 × P1 para o teste valer"
+    for f in ctx.fatos:
+        assert not any(re.search(rf"\b{p}\b", f.texto) for p in PROIBIDOS), f.texto
+
+
+def test_helena_ve_as_notas_completas(conn, grade):
+    b = Falso(_t("P1", "playbook", "ESCRITORIO"), _t("C6", "contrato", "ALFA", "C6"))
+    ctx = montar_contexto(conn, b, grade, "teto Pixel", _pessoa(conn, "Helena Lins"))
+    assert any("BETA" in f.texto for f in ctx.fatos)

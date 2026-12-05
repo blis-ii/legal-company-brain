@@ -76,6 +76,7 @@ curl -s localhost:8000/ask -H 'content-type: application/json'   -d '{"question"
 ```
 
 Pessoas: Helena Lins (3) e Paulo Moraes (4) veem todas as pastas; Rafa (5), estagiário, só `ALFA` e `ESCRITORIO`.
+O Qdrant em arquivo (`.data/qdrant`) aceita um processo por vez: para reindexar, pare a API, rode `scripts/preparar_demo.sh` de novo (ou use um Qdrant servidor). Com a pasta travada, o `/ask` se abstém em vez de falhar.
 Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
 Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3` (resultado em mock: `docs/placar-mock.md`).
 

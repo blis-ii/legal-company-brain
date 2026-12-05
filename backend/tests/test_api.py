@@ -229,3 +229,18 @@ def test_juiz_so_com_llm_real(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "mock")
     assert main.get_juiz(main.get_llm()) is None
     main.get_llm.cache_clear()
+
+
+def test_ask_qdrant_travado_abstem(api, monkeypatch):
+    c, conn = api
+
+    def trava():
+        raise RuntimeError("Storage folder already accessed by another instance")
+
+    main._buscador_cacheado.cache_clear()
+    monkeypatch.setattr(main, "buscador_padrao", trava)
+    main.app.dependency_overrides[main.get_llm] = lambda: LLMMock()
+    r = c.post("/ask", json={"question": "prazo", "pessoa": _pessoa(conn, "Rafa")})
+    main._buscador_cacheado.cache_clear()
+    assert r.status_code == 200
+    assert r.json()["abstencao"] is True

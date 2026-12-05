@@ -7,6 +7,7 @@
 """
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -47,6 +48,12 @@ def carregar_grade(caminho: Path) -> dict:
     if meta.exists():
         pastas = {c["id"]: c["cliente"] for c in json.loads(meta.read_text("utf-8"))["contratos"]}
     grade["pasta_do_contrato"] = pastas
+    exc = caminho.parent / "excecoes.json"
+    grade["pasta_da_excecao"] = (
+        {e["id"]: e["cliente"] for e in json.loads(exc.read_text("utf-8"))["excecoes"]}
+        if exc.exists()
+        else {}
+    )
     return grade
 
 
@@ -57,7 +64,17 @@ def _rotulos(motivos: list[dict]) -> str:
     return "; ".join(f"{r} ({d})" for r, d in vistos.items())
 
 
-def _texto_celula(c: dict, titulo_posicao: str, hoje: str) -> str:
+def _nota_visivel(nota: str, pastas: set[str], grade: dict) -> bool:
+    """Falha fechada: nota que cita exceção ou cliente de pasta que a pessoa não tem é omitida."""
+    pasta_exc = grade.get("pasta_da_excecao", {})
+    for e in re.findall(r"\bE\d+\b", nota):
+        if pasta_exc.get(e) not in pastas:
+            return False
+    clientes = set(pasta_exc.values()) | set(grade.get("pasta_do_contrato", {}).values())
+    return not any(re.search(rf"\b{re.escape(c)}\b", nota) for c in clientes - pastas)
+
+
+def _texto_celula(c: dict, titulo_posicao: str, hoje: str, pastas: set[str], grade: dict) -> str:
     partes = [
         f"Regra determinística (grade de {hoje}): contrato {c['contrato']}, "
         f"posição {c['posicao']} ({titulo_posicao})",
@@ -71,6 +88,8 @@ def _texto_celula(c: dict, titulo_posicao: str, hoje: str) -> str:
             + _rotulos(c.get("motivos_vigencia", []))
         )
     exc = c.get("excecao")
+    if exc and grade.get("pasta_da_excecao", {}).get(exc.get("id")) not in pastas:
+        exc = None  # exceção de pasta que a pessoa não tem
     if exc:
         if exc.get("expirada"):
             prazo = "expirada"
@@ -88,8 +107,9 @@ def _texto_celula(c: dict, titulo_posicao: str, hoje: str) -> str:
             f"exceção {exc['id']} aprovada por {exc['aprovada_por']} em {exc['aprovada_em']} "
             f"({prazo}){aviso}"
         )
-    if c.get("notas"):
-        partes.append("notas: " + " ".join(c["notas"]))
+    notas = [n for n in c.get("notas", []) if _nota_visivel(n, pastas, grade)]
+    if notas:
+        partes.append("notas: " + " ".join(notas))
     return "; ".join(partes).rstrip(".") + "."
 
 
@@ -132,7 +152,7 @@ def _fatos(trechos: list[Trecho], grade: dict, pastas: set[str]) -> list[Fato]:
         Fato(
             f"Grade de vigência, {x['contrato']} × {x['posicao']}",
             f"regra, {hoje}",
-            _texto_celula(x, titulos.get(x["posicao"], ""), hoje),
+            _texto_celula(x, titulos.get(x["posicao"], ""), hoje, pastas, grade),
         )
         for x in celulas
     ]

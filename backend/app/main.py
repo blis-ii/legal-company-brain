@@ -117,9 +117,26 @@ def health() -> dict[str, str]:
 # ---------- Etapas 4 e 5: motor de contexto e agente ----------
 
 
+class _BuscadorIndisponivel:
+    """Qdrant travado ou fora: a busca falha dentro do grafo, que se abstém (sem 500)."""
+
+    def buscar(self, pergunta: str, pastas: list[str], limite: int = 8) -> list:
+        raise RuntimeError("Qdrant indisponível")
+
+
 @lru_cache
+def _buscador_cacheado() -> Buscador:
+    return buscador_padrao()  # exceção não é guardada no cache: tenta de novo no próximo /ask
+
+
 def get_buscador() -> Buscador:
-    return buscador_padrao()
+    try:
+        return _buscador_cacheado()
+    except Exception:
+        log.exception(
+            "Qdrant indisponível (em modo path:, outro processo pode estar usando a pasta)"
+        )
+        return _BuscadorIndisponivel()
 
 
 @lru_cache

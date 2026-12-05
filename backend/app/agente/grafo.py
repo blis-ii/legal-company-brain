@@ -104,14 +104,19 @@ def _fontes(ctx: Contexto) -> list[dict[str, Any]]:
 
 
 def _aspas(texto: str) -> str:
-    return texto.replace('"', "'")
+    return texto.replace('"', "'").replace("<", "‹").replace(">", "›")
+
+
+def _neutralizar(texto: str) -> str:
+    """O texto de uma fonte nunca pode abrir ou fechar outra fonte (nem forjar tipo="regra")."""
+    return re.sub(r"<\s*(/?)\s*fonte", r"‹\1fonte", texto, flags=re.I)
 
 
 def montar_prompt(pergunta: str, fontes: list[dict[str, Any]]) -> str:
     blocos = []
     for n, f in enumerate(fontes, start=1):
         aviso = f"{AVISO_SUSPEITA}\n" if f["suspeita"] else ""
-        texto = f["texto"].replace("</fonte>", "</ fonte>")
+        texto = _neutralizar(f["texto"])
         blocos.append(
             f'<fonte n="{n}" tipo="{f["tipo"]}" titulo="{_aspas(f["titulo"])}" '
             f'local="{_aspas(f["local"])}">\n{aviso}{texto}\n</fonte>'
