@@ -97,6 +97,16 @@ def contrato_por_codigo(conn: sqlite3.Connection, codigo: str) -> sqlite3.Row | 
     ).fetchone()
 
 
+def versao_existe(conn: sqlite3.Connection, contrato_id: int, versao: int) -> bool:
+    return (
+        conn.execute(
+            "SELECT 1 FROM versoes_contrato WHERE contrato_id = ? AND versao = ?",
+            (contrato_id, versao),
+        ).fetchone()
+        is not None
+    )
+
+
 # ---------- Escrita (vínculos são só de acréscimo) ----------
 
 

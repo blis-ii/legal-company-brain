@@ -107,3 +107,8 @@ def test_classificar_natureza():
 def test_assunto_decisao_desempata():
     a = parse_assunto(f"{E} - Decisão multa - Maria Souza", E)
     assert classificar_natureza("Aprovado? Podemos avaliar", a) == "decisao"
+
+
+def test_versao_inexistente_nao_e_confirmada(conn):
+    v, r = _id(conn, _m("Aprovado na v9", f"{E} - Decisão - Maria Souza"))
+    assert r == ("CTR-0042", 9, "regra", "sugerido") and v.confianca == 0.5

@@ -63,7 +63,13 @@ def identificar(
     metodo = (
         "regra+thread" if pela_regra and pela_thread else ("thread" if pela_thread else "regra")
     )
-    if contrato_id is not None and versao is not None and (not pela_thread or thread_confirmada):
+    # Uma versão que o contrato não tem nunca é confirmada: vira sugestão para revisão.
+    existe = (
+        contrato_id is not None
+        and versao is not None
+        and db.versao_existe(conn, contrato_id, versao)
+    )
+    if existe and (not pela_thread or thread_confirmada):
         status, confianca = "confirmado", 1.0
     elif contrato_id is not None or versao is not None:
         status, confianca = "sugerido", 0.5
