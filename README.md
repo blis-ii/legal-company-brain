@@ -32,6 +32,34 @@ npm run dev
 docker compose up --build
 ```
 
+## Demo: etapas 1 e 2 (fontes e ingestão)
+
+O backend lê os e-mails do escritório, liga cada um a cliente, contrato e versão, e mostra o contexto respeitando o acesso por pasta. Tudo com dados **sintéticos** (`data/seed.json`).
+
+**Sem Gmail** (usa os `.eml` de `data/emails/`):
+
+```bash
+cd backend
+uvicorn app.main:app --reload
+# em outro terminal (ou pelo http://localhost:8000/docs):
+curl -X POST "http://localhost:8000/sincronizar?origem=eml"
+curl "http://localhost:8000/contexto?contrato=CTR-0042&pessoa=1"   # Dra. Ana: vê tudo
+curl "http://localhost:8000/contexto?contrato=CTR-0051&pessoa=2"   # Lucas: 403, sem acesso
+curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou sem vínculo
+```
+
+**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap`.
+
+| Rodada | E-mail | Esperado |
+|---|---|---|
+| Normal | `01_aprovacao_v3` | CTR-0042 v3, `confirmado`, cita o art. 413 do Código Civil |
+| Muda uma entrada | `02_correcao_v2` (resposta) | O vínculo vigente da thread passa a ser a v2 |
+| Guardrail | `03_anexo_injecao` | Anexo só listado (nunca baixado) e `suspeita_injecao = true` |
+| Acesso | Lucas pede CTR-0051 | 403 |
+| Sem vínculo | `04_fora_do_padrao` | Vai para a fila de revisão da Dra. Ana |
+
+Guardrails: a caixa é aberta em somente leitura, só e-mails com assunto `ESCRITÓRIO - ...` são lidos, anexos nunca são baixados, links nunca são acessados e o texto de um e-mail nunca é tratado como instrução.
+
 ## Princípio do projeto
 
 > **Toda resposta cita a fonte.** O desafio do BLIS II é levar o conhecimento jurídico *com a fonte certa* a quem precisa usá-lo. Por isso o endpoint `/ask` já devolve `answer` + `sources[]` desde o primeiro commit.

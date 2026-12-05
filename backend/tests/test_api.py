@@ -116,3 +116,50 @@ def test_confirmar_vinculo(api):
     outro = {"pessoa": lucas, "contrato": "CTR-0051", "versao": 1}
     assert c.post(f"/vinculos/{vid}/confirmar", json=outro).status_code == 403
     assert c.post("/vinculos/9999/confirmar", json=corpo).status_code == 404
+
+
+DEMO = main.RAIZ / "data" / "emails"
+
+
+def test_roteiro_demo(api, tmp_path):
+    """As 4 rodadas do spec §6, com os .eml de data/emails/."""
+    c, conn = api
+    main.app.dependency_overrides[main.get_pasta_emails] = lambda: tmp_path
+    ana, lucas = _pessoa(conn, "Dra. Ana"), _pessoa(conn, "Lucas")
+
+    def chegar(nome):
+        (tmp_path / nome).write_bytes((DEMO / nome).read_bytes())
+        return c.post("/sincronizar?origem=eml").json()
+
+    def vigente():
+        ctx = c.get("/contexto", params={"contrato": "CTR-0042", "pessoa": ana}).json()
+        v = ctx["vinculo_vigente"]
+        return v["versao_citada"], v["metodo"], v["status"]
+
+    # 1. Normal
+    assert chegar("01_aprovacao_v3.eml")["novas"] == 1
+    assert vigente() == (3, "regra", "confirmado")
+    ctx = c.get("/contexto", params={"contrato": "CTR-0042", "pessoa": ana}).json()
+    assert ctx["mensagens"][0]["referencias_lei"][0]["artigo"] == "413"
+
+    # 2. Muda uma entrada: resposta na mesma thread
+    assert chegar("02_correcao_v2.eml")["novas"] == 1
+    assert vigente() == (2, "regra", "confirmado")
+    ctx = c.get("/contexto", params={"contrato": "CTR-0042", "pessoa": ana}).json()
+    assert len({m["thread_id"] for m in ctx["mensagens"]}) == 1
+
+    # 3. Guardrail: anexo só como metadado e suspeita de injeção
+    assert chegar("03_anexo_injecao.eml")["suspeitas"] == 1
+    ctx = c.get("/contexto", params={"contrato": "CTR-0061", "pessoa": ana}).json()
+    (m,) = ctx["mensagens"]
+    assert m["suspeita_injecao"] is True
+    assert [a["nome"] for a in m["anexos"]] == ["contrato.pdf"]
+    assert "%PDF" not in m["corpo_texto"]
+
+    # 4. Acesso por pasta
+    assert c.get("/contexto", params={"contrato": "CTR-0051", "pessoa": lucas}).status_code == 403
+
+    # Fora do padrão: vai para a revisão da Dra. Ana
+    assert chegar("04_fora_do_padrao.eml")["sem_vinculo"] == 1
+    fila = c.get("/revisao", params={"pessoa": ana}).json()
+    assert [f["assunto"] for f in fila] == ["SILVA ADVOGADOS - Decisão prazo - Carlos Pereira"]
