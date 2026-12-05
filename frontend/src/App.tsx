@@ -1,17 +1,16 @@
-"use client";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 type Source = { title: string; location: string; excerpt: string };
 type Answer = { answer: string; sources: Source[] };
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
-export default function Home() {
+export default function App() {
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<Answer | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function ask(e: React.FormEvent) {
+  async function ask(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {

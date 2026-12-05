@@ -29,7 +29,7 @@ Veja o `README.md` de cada repositório. No template:
 # backend
 cd backend && pip install -e ".[dev]" && pytest && ruff check .
 # frontend
-cd frontend && npm install && npm run lint && npm run build
+cd frontend && npm ci && npm run lint && npm run typecheck && npm run build
 ```
 
 ## Dados jurídicos e sigilo

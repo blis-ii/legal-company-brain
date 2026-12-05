@@ -8,7 +8,7 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 node_modules/
-.next/
+dist/
 out/
 .DS_Store
 # dados jurídicos reais nunca entram no repo
