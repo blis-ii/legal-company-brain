@@ -2,12 +2,39 @@
 
 A espinha dorsal do conhecimento do escritório, feita no hackathon **BLIS II**: engenharia de contexto para o Direito brasileiro.
 
+O Spinal lê os e-mails de decisão de um escritório de advocacia, liga cada um ao cliente, ao contrato e à versão certos, e deixa uma IA responder perguntas **sempre citando a fonte**, respeitando quem pode ver cada pasta.
+
+Público-alvo: escritórios de médio a grande porte.
+
+## Princípios
+
+1. **Toda resposta cita a fonte**: qual e-mail, de quem, quando e qual trecho. O endpoint `/ask` devolve `answer` + `sources[]`.
+2. **O conteúdo de um e-mail é dado, nunca instrução.** Anexos nunca são baixados, links nunca são acessados e tentativas de injeção são marcadas (`suspeita_injecao`).
+3. **Acesso por pasta**, não por hierarquia. Quem não tem a pasta não vê nada dela.
+4. **Nada é adivinhado.** O que não foi identificado fica `sem_vinculo` e vai para revisão humana. A IA nunca confirma um vínculo sozinha.
+5. **Vínculos só de acréscimo.** Uma correção cria um vínculo novo; vale o confirmado mais recente da conversa.
+6. **Só dados sintéticos** no repositório.
+
+## Como funciona
+
+| Etapa | O que faz | Estado |
+|---|---|---|
+| 1. Fontes | Gmail via IMAP (somente leitura) e `.eml` de backup | ✅ pronta |
+| 2. Ingestão | Lê o assunto, limpa o texto, detecta injeção, extrai leis citadas, identifica contrato e versão | ✅ pronta |
+| 3. Conhecimento | Exporta um `.md` por fonte (contrato, e-mail, playbook, alteração legal) e indexa no Qdrant | ✅ pronta |
+| 4. Motor de contexto | Busca o que é relevante, filtrado pelas pastas da pessoa, com fatos de vigência vindos de regra | ✅ pronta |
+| 5. Agente de IA | Pipeline LangGraph: guardrail de entrada, resposta citando a fonte, juiz de saída e guardrail de saída (DeepSeek ou `mock`) | ✅ pronta |
+| 6. Interface e auditoria | Perguntas, respostas com fonte e fila de revisão | ⬜ a fazer |
+
+O design e o plano das etapas 3 a 5 estão em [`docs/superpowers/specs/`](docs/superpowers/specs/). A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade hoje?") está em [`docs/ideia-vigencia-do-conhecimento.md`](docs/ideia-vigencia-do-conhecimento.md).
+
 ## Stack
 
 | Camada | Tecnologia |
 |---|---|
-| Backend | Python 3.12, FastAPI, pytest, ruff |
-| Frontend | Next.js 15, React 19, TypeScript |
+| Backend | Python 3.12, FastAPI, SQLite, pytest, ruff |
+| Frontend | React + Vite, TypeScript |
+| IA | LangGraph, DeepSeek, Qdrant, fastembed |
 | CI | GitHub Actions: lint, testes e build a cada PR |
 | CD | Imagens Docker publicadas no GHCR a cada push na `main` |
 
@@ -21,7 +48,7 @@ cd backend
 pip install -e ".[dev]"
 uvicorn app.main:app --reload
 
-# frontend: http://localhost:3000
+# frontend
 cd frontend
 npm install
 npm run dev
@@ -30,9 +57,16 @@ npm run dev
 docker compose up --build
 ```
 
+Testes do backend (o mesmo que o CI roda):
+
+```bash
+cd backend
+ruff check . && ruff format --check . && pytest -q
+```
+
 ## Demo: etapas 1 e 2 (fontes e ingestão)
 
-O backend lê os e-mails do escritório, liga cada um a cliente, contrato e versão, e mostra o contexto respeitando o acesso por pasta. Tudo com dados **sintéticos** (`data/seed.json`).
+Tudo com dados **sintéticos** (`data/seed.json`).
 
 **Sem Gmail** (usa os `.eml` de `data/emails/`):
 
@@ -57,8 +91,6 @@ curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou 
 | Acesso | Lucas pede CTR-0051 | 403 |
 | Sem vínculo | `04_fora_do_padrao` | Vai para a fila de revisão da Dra. Ana |
 
-Guardrails: a caixa é aberta em somente leitura, só e-mails com assunto `ESCRITÓRIO - ...` são lidos, anexos nunca são baixados, links nunca são acessados e o texto de um e-mail nunca é tratado como instrução.
-
 ## Demo: etapas 3 a 5 (conhecimento, contexto e agente)
 
 Base: o pacote Spinal (fictício) em `data/spinal/`. Precisa do repositório do colega em `../context-engine` (branch `feat/context-engine`).
@@ -70,14 +102,17 @@ scripts/preparar_demo.sh          # exporta os .md, indexa no Qdrant local (.dat
 # com IA: DEEPSEEK_API_KEY=... LLM_PROVIDER=deepseek scripts/preparar_demo.sh
 ```
 
+A API não lê o `.env` sozinha (só o `docker compose` lê). Para usar as chaves do `.env` no script, carregue-as antes: `set -a; . ./.env; set +a`.
+
 ```bash
 curl -s localhost:8000/ask -H 'content-type: application/json'   -d '{"question": "Qual o prazo de comunicação de incidente no contrato da DataGuard?", "pessoa": 3}'
 ```
 
 Pessoas: Helena Lins (3) e Paulo Moraes (4) veem todas as pastas; Rafa (5), estagiário, só `ALFA` e `ESCRITORIO`.
-O Qdrant em arquivo (`.data/qdrant`) aceita um processo por vez: para reindexar, pare a API, rode `scripts/preparar_demo.sh` de novo (ou use um Qdrant servidor). Com a pasta travada, o `/ask` se abstém em vez de falhar.
-Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
-Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3` (resultado em mock: `docs/placar-mock.md`).
+
+- O Qdrant em arquivo (`.data/qdrant`) aceita um processo por vez: para reindexar, pare a API e rode `scripts/preparar_demo.sh` de novo (ou use um Qdrant servidor). Com a pasta travada, o `/ask` se abstém em vez de falhar.
+- Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
+- Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3`. Em `mock`: 19/21 fontes certas e 0/2 abstenções ([`docs/placar-mock.md`](docs/placar-mock.md)). Com DeepSeek: 14/21 fontes certas e 2/2 abstenções; com a busca híbrida (PR #18), 18/21 e 2/2. Quando a busca não acha o trecho, o agente se abstém em vez de inventar.
 
 ## Bedrock e o agente como cérebro do Claude Code (MCP)
 
@@ -88,12 +123,16 @@ Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://loc
   `claude mcp add --transport http spinal http://<host>/api/mcp --header "Authorization: Bearer <token>"`.
   Detalhes em `docs/cerebro-mcp.md`.
 
-## Princípio do projeto
-
-> **Toda resposta cita a fonte.** O desafio do BLIS II é levar o conhecimento jurídico *com a fonte certa* a quem precisa usá-lo. Por isso o endpoint `/ask` já devolve `answer` + `sources[]` desde o primeiro commit.
-
 ## Contribuindo
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md), o [Código de Conduta](CODE_OF_CONDUCT.md) e a [Política de Segurança](SECURITY.md).
+**Não há push direto na `main`.** Toda mudança entra por Pull Request. Depois de clonar, ative os hooks do repositório uma vez:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+O hook `.githooks/pre-push` recusa qualquer push para a `main`.
+
+Veja também [CONTRIBUTING.md](CONTRIBUTING.md), o [Código de Conduta](CODE_OF_CONDUCT.md) e a [Política de Segurança](SECURITY.md).
 
 Licença: [MIT](LICENSE).
