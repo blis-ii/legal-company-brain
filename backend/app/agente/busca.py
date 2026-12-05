@@ -133,7 +133,7 @@ def _cliente(url: str, api_key: str = "") -> Any:
 
 
 def buscador_padrao() -> BuscadorQdrant:
-    """Mesmas variáveis do context-engine: QDRANT_URL, QDRANT_COLLECTION, LCB_EMBEDDER, EMBED_MODEL."""
+    """Lê QDRANT_URL, QDRANT_COLLECTION, LCB_EMBEDDER e EMBED_MODEL (as do context-engine)."""
     if os.environ.get("LCB_EMBEDDER", "fastembed") == "hashing":
         embedder: Embedder = EmbedderHashing()
         modelo = "hashing"
