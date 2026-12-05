@@ -9,6 +9,7 @@
 import json
 import re
 import sqlite3
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -37,6 +38,7 @@ class Fato:
 class Contexto:
     trechos: list[Trecho]
     fatos: list[Fato] = field(default_factory=list)
+    abster: bool = False  # a regra diz que a cláusula perguntada não existe
 
 
 def carregar_grade(caminho: Path) -> dict:
@@ -44,10 +46,9 @@ def carregar_grade(caminho: Path) -> dict:
     caminho = Path(caminho)
     grade = json.loads(caminho.read_text(encoding="utf-8"))
     meta = caminho.parent / "contratos.json"
-    pastas = {}
-    if meta.exists():
-        pastas = {c["id"]: c["cliente"] for c in json.loads(meta.read_text("utf-8"))["contratos"]}
-    grade["pasta_do_contrato"] = pastas
+    contratos = json.loads(meta.read_text("utf-8"))["contratos"] if meta.exists() else []
+    grade["pasta_do_contrato"] = {c["id"]: c["cliente"] for c in contratos}
+    grade["apelidos"] = {c["id"]: c.get("apelido", "") for c in contratos if c.get("apelido")}
     exc = caminho.parent / "excecoes.json"
     grade["pasta_da_excecao"] = (
         {e["id"]: e["cliente"] for e in json.loads(exc.read_text("utf-8"))["excecoes"]}
@@ -55,6 +56,37 @@ def carregar_grade(caminho: Path) -> dict:
         else {}
     )
     return grade
+
+
+# Palavras da pergunta que apontam uma posição, além das palavras do próprio título dela.
+SINONIMOS = {
+    "teto": "responsabilidade",
+    "tribut": "tributos",
+    "reforma": "tributos",
+    "testemunh": "assinatura",
+    "usura": "juros",
+    "indice": "correcao",
+    "lgpd": "incidente",
+}
+
+
+def _norm(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return sem_acento.lower()
+
+
+def _alvo(pergunta: str, grade: dict) -> tuple[list[str], list[str]]:
+    """Contratos (pelo apelido) e posições (pelas palavras do título) citados na pergunta."""
+    q = _norm(pergunta)
+    contratos = [c for c, a in grade.get("apelidos", {}).items() if _norm(a) in q]
+    palavras = set(re.findall(r"[a-z]{4,}", q))
+    palavras |= {v for k, v in SINONIMOS.items() if any(p.startswith(k) for p in palavras)}
+    posicoes = []
+    for p in grade.get("posicoes", []):
+        titulo = set(re.findall(r"[a-z]{4,}", _norm(p["titulo"]))) - {"seguranca"}
+        if any(t[:6] == w[:6] for t in titulo for w in palavras):
+            posicoes.append(p["id"])
+    return contratos, posicoes
 
 
 def _rotulos(motivos: list[dict]) -> str:
@@ -126,12 +158,17 @@ def _texto_posicao(p: dict, hoje: str) -> str:
     )
 
 
-def _fatos(trechos: list[Trecho], grade: dict, pastas: set[str]) -> list[Fato]:
+def _fatos(
+    trechos: list[Trecho], grade: dict, pastas: set[str], pergunta: str = ""
+) -> tuple[list[Fato], bool]:
     hoje = grade.get("hoje", "")
     pasta_do_contrato = grade.get("pasta_do_contrato", {})
-    contratos: list[str] = []
-    posicoes: list[str] = []
+    # O que a pergunta nomeia vem antes do que a busca trouxe.
+    contratos, posicoes = _alvo(pergunta, grade)
+    nomeados = bool(contratos)
     for t in trechos:
+        if nomeados and t.tipo != "playbook":
+            continue
         c = t.doc_id if t.tipo == "contrato" else t.contrato
         if c and c not in contratos:
             contratos.append(c)
@@ -142,6 +179,14 @@ def _fatos(trechos: list[Trecho], grade: dict, pastas: set[str]) -> list[Fato]:
     titulos = {p["id"]: p["titulo"] for p in grade.get("posicoes", [])}
 
     celulas = []
+    abster = False
+    if contratos and posicoes:
+        alvo = [
+            x
+            for x in grade.get("celulas", [])
+            if x["contrato"] in contratos and x["posicao"] in posicoes
+        ]
+        abster = bool(alvo) and all(x["status"] == "nao_localizado" for x in alvo)
     for c in contratos:
         doc = [x for x in grade.get("celulas", []) if x["contrato"] == c]
         if posicoes:
@@ -164,7 +209,7 @@ def _fatos(trechos: list[Trecho], grade: dict, pastas: set[str]) -> list[Fato]:
                         f"Vigência da posição {p['id']}", f"regra, {hoje}", _texto_posicao(p, hoje)
                     )
                 )
-    return fatos[:MAX_FATOS]
+    return fatos[:MAX_FATOS], abster
 
 
 def montar_contexto(
@@ -175,4 +220,5 @@ def montar_contexto(
         raise PermissionError("pessoa desconhecida")
     permitidas = set(pastas)
     trechos = [t for t in buscador.buscar(pergunta, sorted(permitidas)) if t.pasta in permitidas]
-    return Contexto(trechos, _fatos(trechos, grade, permitidas))
+    fatos, abster = _fatos(trechos, grade, permitidas, pergunta)
+    return Contexto(trechos, fatos, abster)

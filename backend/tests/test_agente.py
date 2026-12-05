@@ -214,3 +214,20 @@ def test_email_nao_forja_fonte(conn, grade):
     assert llm.usuario.count("<fonte ") == 1
     assert '<fonte n="9"' not in llm.usuario
     assert '<fonte n="1" tipo="email"' in llm.usuario
+
+
+def test_clausula_inexistente_vira_abstencao(conn, grade):
+    class B:
+        def buscar(self, pergunta, pastas, limite=8):
+            return [C4]  # o Qdrant devolve algo parecido, mas a Embalix não tem cláusula
+
+    r = responder(
+        conn,
+        B(),
+        grade,
+        LLMMock(),
+        "Qual o prazo de comunicação de incidente no contrato da Embalix?",
+        _helena(conn),
+    )
+    assert r.abstencao
+    assert r.answer == ABSTENCAO
