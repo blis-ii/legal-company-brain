@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de qualquer tarefa. Ele diz o que é o projeto, o que já existe, o que foi decidido e qual é o próximo passo. **Atualize a seção "Estado atual" ao terminar uma etapa.**
 >
-> Última atualização: 05/12/2026, noite (PRs #17 das citações e #18 da busca híbrida já na `main`; PR #19 do README aberto).
+> Última atualização: 05/12/2026, noite (PRs #17 das citações, #18 da busca híbrida e #19/#21 do README já na `main`).
 
 ## 1. O projeto em uma frase
 
@@ -31,7 +31,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 |---|---|---|
 | `main` | Etapas 1 a 5 (PR #14), citações/juiz (PR #17) e busca híbrida (PR #18) | **base atual**, CI verde |
 | `feat/frontend-react-vite` | Frontend migrado de Next.js para React + Vite | PR #15 aberto, com o time humano; precisa mandar `{question, pessoa}` ao `/ask` |
-| `docs/readme` | README do Legal Company Brain, hook que bloqueia push na `main`, este arquivo | PR #19 aberto |
+| `docs/readme` | README do Legal Company Brain, hook que bloqueia push na `main`, este arquivo | PRs #19 e #21 mergeados |
 | `feat/login-escritorio` | `POST /sessao {email}` → token; pessoa só pelo `Authorization: Bearer`; escritório vindo do banco | pronta, 149 testes (sessão template-50); login sem senha (demo) |
 | `feat/deploy-aws` | Deploy na AWS (EC2), sobre a `feat/central` | pronta; republicar só depois do merge |
 | `feat/cerebro-mcp` | Provedor Bedrock (`LLM_PROVIDER=bedrock`) e rota `/mcp` | pronta, 161 testes (sessão template-59) |
