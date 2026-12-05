@@ -17,6 +17,31 @@ from app import db
 from app.agente.busca import Buscador, Trecho
 
 MAX_FATOS = 6
+CANDIDATOS = 100  # o Qdrant devolve mais; a reordenação escolhe os TRECHOS melhores
+TRECHOS = 8
+PESO_PALAVRAS = 0.6
+BONUS_CITADO = 0.3
+_VAZIAS = {
+    "qual",
+    "quais",
+    "contrato",
+    "contratos",
+    "cliente",
+    "para",
+    "pela",
+    "pelo",
+    "este",
+    "esta",
+    "isso",
+    "como",
+    "onde",
+    "quando",
+    "ainda",
+    "algum",
+    "alguma",
+    "sobre",
+    "deve",
+}
 ESCRITORIO = "ESCRITORIO"
 
 STATUS = {
@@ -87,6 +112,28 @@ def _alvo(pergunta: str, grade: dict) -> tuple[list[str], list[str]]:
         if any(t[:6] == w[:6] for t in titulo for w in palavras):
             posicoes.append(p["id"])
     return contratos, posicoes
+
+
+def _radicais(texto: str) -> set[str]:
+    palavras = set(re.findall(r"[a-z0-9]{4,}", _norm(texto))) - _VAZIAS
+    palavras |= {v for k, v in SINONIMOS.items() if any(p.startswith(k) for p in palavras)}
+    return {p[:6] for p in palavras}
+
+
+def _reordenar(trechos: list[Trecho], pergunta: str, grade: dict) -> list[Trecho]:
+    """Busca híbrida: nota do vetor + palavras da pergunta no trecho + contrato/posição citados."""
+    alvo = _radicais(pergunta)
+    contratos, posicoes = _alvo(pergunta, grade)
+
+    def nota(t: Trecho) -> float:
+        texto = _radicais(f"{t.titulo} {t.texto}")
+        palavras = len(alvo & texto) / len(alvo) if alvo else 0.0
+        citado = (t.contrato or t.doc_id) in contratos or t.doc_id in posicoes
+        # Exceções são aprovadas por e-mail: pergunta sobre exceção puxa os e-mails.
+        citado = citado or (t.tipo == "email" and any(a.startswith("excec") for a in alvo))
+        return t.score + PESO_PALAVRAS * palavras + (BONUS_CITADO if citado else 0.0)
+
+    return sorted(trechos, key=nota, reverse=True)[:TRECHOS]
 
 
 def _rotulos(motivos: list[dict]) -> str:
@@ -219,6 +266,7 @@ def montar_contexto(
     if pastas is None:
         raise PermissionError("pessoa desconhecida")
     permitidas = set(pastas)
-    trechos = [t for t in buscador.buscar(pergunta, sorted(permitidas)) if t.pasta in permitidas]
+    candidatos = buscador.buscar(pergunta, sorted(permitidas), limite=CANDIDATOS)
+    trechos = _reordenar([t for t in candidatos if t.pasta in permitidas], pergunta, grade)
     fatos, abster = _fatos(trechos, grade, permitidas, pergunta)
     return Contexto(trechos, fatos, abster)
