@@ -1,0 +1,86 @@
+# CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE MARKETING DIGITAL — C6
+
+*Documento fictício, gerado para o Hackathon BLIS II. Não corresponde a nenhum contrato real.*
+
+**CONTRATANTE:** Alfa Alimentos S.A., pessoa jurídica de direito privado, com sede em Campinas/SP, inscrita no CNPJ sob nº [fictício].
+
+**CONTRATADA:** Pixel Marketing Digital Ltda., pessoa jurídica de direito privado, com sede em São Paulo/SP, inscrita no CNPJ sob nº [fictício].
+
+As partes acima qualificadas celebram o presente Contrato, que se regerá pelas cláusulas e condições seguintes.
+
+**CLÁUSULA PRIMEIRA – DO OBJETO**
+
+1.1 Gestão de mídias sociais, campanhas digitais e relacionamento com consumidores da CONTRATANTE.
+1.2 O escopo detalhado, os níveis de serviço e as especificações constam do Anexo II, que integra este Contrato para todos os fins.
+
+**CLÁUSULA SEGUNDA – DO PRAZO**
+
+2.1 O presente Contrato vigorará de 01/10/2026 a 30/09/2027, podendo ser prorrogado por termo aditivo.
+2.2 Qualquer das partes poderá denunciar o Contrato mediante aviso prévio de 30 (trinta) dias, sem ônus.
+
+**CLÁUSULA TERCEIRA – DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO**
+
+3.1 Pelos serviços, a CONTRATANTE pagará R$ 18.333,33 mensais.
+3.2 Os pagamentos serão efetuados em até 10 (dez) dias úteis contados do recebimento da nota fiscal.
+3.3 O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.
+
+**CLÁUSULA QUARTA – DA MORA**
+
+4.1 O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.
+
+**CLÁUSULA QUINTA – DAS OBRIGAÇÕES DA CONTRATADA**
+
+5.1 Executar o objeto com zelo, diligência e pessoal qualificado, observadas as normas técnicas aplicáveis.
+5.2 Manter, durante toda a vigência, as condições de habilitação e regularidade fiscal e trabalhista.
+5.3 Responsabilizar-se integralmente pelos encargos trabalhistas, previdenciários e fiscais de seus empregados.
+
+**CLÁUSULA SEXTA – DA PROTEÇÃO DE DADOS PESSOAIS**
+
+6.1 A CONTRATADA atua como operadora de dados pessoais em nome da CONTRATANTE, nos termos da Lei 13.709/2018, e tratará os dados exclusivamente para a execução deste Contrato.
+6.2 A CONTRATADA adotará medidas de segurança técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados.
+6.3 A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 72 (setenta e duas) horas contadas da ciência.
+6.4 Ao término do Contrato, a CONTRATADA eliminará os dados pessoais em até 30 (trinta) dias, salvo obrigação legal de guarda.
+
+**CLÁUSULA SÉTIMA – DA CONFIDENCIALIDADE**
+
+7.1 As partes manterão sigilo sobre as informações confidenciais a que tiverem acesso, durante a vigência e por 5 (cinco) anos após o seu término.
+
+**CLÁUSULA OITAVA – DA RESPONSABILIDADE**
+
+8.1 A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.
+8.2 A limitação prevista no item anterior não se aplica aos casos de dolo, culpa grave, violação de dados pessoais ou de direitos de propriedade intelectual.
+8.3 O direito de reclamar por perdas e danos deverá ser exercido no prazo de 12 (doze) meses contados da ciência do evento.
+
+**CLÁUSULA NONA – DA PROPRIEDADE INTELECTUAL**
+
+9.1 Os materiais desenvolvidos especificamente para a CONTRATANTE serão de sua titularidade exclusiva, ressalvadas as ferramentas preexistentes da CONTRATADA.
+
+**CLÁUSULA DÉCIMA – DA CONDUTA ÉTICA E ANTICORRUPÇÃO**
+
+10.1 As partes declaram conhecer e cumprir a Lei 12.846/2013 e comprometem-se a não praticar atos lesivos à administração pública, nacional ou estrangeira.
+
+**CLÁUSULA DÉCIMA PRIMEIRA – DA RESCISÃO**
+
+11.1 O Contrato poderá ser rescindido por qualquer das partes em caso de descumprimento não sanado em 15 (quinze) dias após notificação.
+11.2 A parte que der causa à rescisão pagará multa de 10% (dez por cento) sobre o valor remanescente do Contrato.
+
+**CLÁUSULA DÉCIMA SEGUNDA – DAS DISPOSIÇÕES GERAIS**
+
+12.1 A tolerância de uma parte quanto ao descumprimento de qualquer obrigação não implicará novação ou renúncia.
+12.2 Este Contrato obriga as partes e seus sucessores a qualquer título.
+12.3 As comunicações entre as partes serão feitas por escrito, nos endereços indicados no preâmbulo.
+12.4 Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.
+
+**CLÁUSULA DÉCIMA TERCEIRA – DO FORO**
+
+13.1 Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.
+
+Campinas, 01/10/2026.
+
+**ANEXO I – CONDIÇÕES COMERCIAIS**
+
+1. Faturamento mensal, com vencimento conforme a Cláusula Terceira.
+
+**ANEXO II – ESCOPO E NÍVEIS DE SERVIÇO**
+
+1. Descrição do escopo, cronograma e indicadores de desempenho, conforme proposta comercial aceita.

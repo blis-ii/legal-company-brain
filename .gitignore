@@ -15,3 +15,7 @@ out/
 data/private/
 # banco local da demo
 *.db
+
+# gerados pela demo (etapa 3) e Qdrant local
+data/conhecimento/
+.data/

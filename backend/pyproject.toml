@@ -7,6 +7,7 @@ dependencies = [
   "uvicorn[standard]>=0.32",
   "pydantic>=2.9",
   "imapclient>=3.0",
+  "tzdata; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

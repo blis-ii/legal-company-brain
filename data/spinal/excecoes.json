@@ -1,0 +1,130 @@
+{
+ "_aviso": "Gabarito da extração dos e-mails (o que o LLM deve produzir e um advogado confirmar).",
+ "excecoes": [
+  {
+   "id": "E1",
+   "posicao": "P1",
+   "cliente": "ALFA",
+   "condicoes": {
+    "categoria": [
+     "TI"
+    ],
+    "valor_anual_max": 500000
+   },
+   "permite": {
+    "campo": "limite_meses",
+    "op": ">=",
+    "valor": 6
+   },
+   "aprovada_por": "Helena Lins",
+   "aprovada_em": "2026-03-18",
+   "validade_ate": "2026-12-31",
+   "fonte": "emails/email_01_E1.txt",
+   "trecho": "podemos aceitar limitação de responsabilidade de 6 meses de faturamento [...] Vale até o fim de 2026",
+   "status_confirmacao": "confirmada"
+  },
+  {
+   "id": "E2",
+   "posicao": "P5",
+   "cliente": "ALFA",
+   "condicoes": {
+    "contrato": [
+     "C3"
+    ]
+   },
+   "permite": {
+    "campo": "foro",
+    "op": "in",
+    "valor": [
+     "São Paulo/SP"
+    ]
+   },
+   "aprovada_por": "Paulo Moraes",
+   "aprovada_em": "2025-05-20",
+   "validade_ate": "2027-01-14",
+   "fonte": "emails/email_02_E2.txt",
+   "trecho": "pode aceitar o foro de São Paulo no contrato da Frio Sul [...] Só para esse contrato",
+   "status_confirmacao": "confirmada"
+  },
+  {
+   "id": "E3",
+   "posicao": "P2",
+   "cliente": "ALFA",
+   "condicoes": {
+    "fornecedor": [
+     "Embalix Embalagens S.A."
+    ]
+   },
+   "permite": {
+    "campo": "juros_am",
+    "op": "<=",
+    "valor": 2.0
+   },
+   "aprovada_por": "Paulo Moraes",
+   "aprovada_em": "2023-11-09",
+   "validade_ate": null,
+   "fonte": "emails/email_03_E3.txt",
+   "trecho": "Autorizo aceitar até 2% ao mês com eles, mesmo acima do nosso padrão de 1%",
+   "status_confirmacao": "confirmada"
+  },
+  {
+   "id": "E4",
+   "posicao": "P1",
+   "cliente": "BETA",
+   "condicoes": {},
+   "permite": {
+    "campo": "limite_meses",
+    "op": ">=",
+    "valor": 3
+   },
+   "aprovada_por": "Helena Lins",
+   "aprovada_em": "2025-08-04",
+   "validade_ate": "2027-08-04",
+   "fonte": "emails/email_04_E4.txt",
+   "trecho": "Para a Beta Logística (cliente), aceitamos teto de responsabilidade de 3 meses",
+   "status_confirmacao": "confirmada"
+  },
+  {
+   "id": "E5",
+   "posicao": "P4",
+   "cliente": "ALFA",
+   "condicoes": {
+    "fornecedor": [
+     "DataGuard Segurança da Informação Ltda."
+    ]
+   },
+   "permite": {
+    "campo": "prazo_dias_uteis",
+    "op": "<=",
+    "valor": 10
+   },
+   "aprovada_por": "Helena Lins",
+   "aprovada_em": "2024-01-22",
+   "validade_ate": "2025-06-30",
+   "fonte": "emails/email_05_E5.txt",
+   "trecho": "pode aceitar comunicação de incidente em até 10 dias úteis [...] vale até 30/06/2025",
+   "status_confirmacao": "confirmada"
+  },
+  {
+   "id": "E6",
+   "posicao": "P1",
+   "cliente": "GAMA",
+   "condicoes": {
+    "categoria": [
+     "Logística"
+    ]
+   },
+   "permite": {
+    "campo": "limite_meses",
+    "op": ">=",
+    "valor": 6
+   },
+   "aprovada_por": "Paulo Moraes",
+   "aprovada_em": "2026-11-12",
+   "validade_ate": "2027-06-30",
+   "fonte": "emails/email_06_E6.txt",
+   "trecho": "Nos contratos de transporte, podemos aceitar teto de responsabilidade de 6 meses [...] Vale até 30/06/2027",
+   "status_confirmacao": "confirmada"
+  }
+ ]
+}

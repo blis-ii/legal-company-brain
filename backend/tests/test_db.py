@@ -237,3 +237,21 @@ def test_fila_revisao(conn):
     _salvar(conn, "c@x", status="sem_vinculo", codigo=None, versao=None)
     fila = fila_revisao(conn, _pessoa(conn, "Dra. Ana"))
     assert sorted(f["vinculo"]["status"] for f in fila) == ["sem_vinculo", "sugerido"]
+
+
+def _pastas(conn, nome: str) -> set[str]:
+    return {
+        r[0]
+        for r in conn.execute(
+            "SELECT pa.nome FROM acessos a JOIN pastas pa ON pa.id = a.pasta_id"
+            " JOIN pessoas pe ON pe.id = a.pessoa_id WHERE pe.nome = ?",
+            (nome,),
+        )
+    }
+
+
+def test_pessoas_spinal(conn):
+    assert _pastas(conn, "Rafa") == {"ALFA", "ESCRITORIO"}
+    assert {"ALFA", "BETA", "GAMA", "ESCRITORIO"} <= _pastas(conn, "Helena Lins")
+    assert ve_todas_as_pastas(conn, _pessoa(conn, "Dra. Ana"))
+    assert not ve_todas_as_pastas(conn, _pessoa(conn, "Rafa"))
