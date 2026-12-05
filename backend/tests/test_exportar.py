@@ -31,8 +31,9 @@ def destino(tmp_path: Path) -> Path:
 
 
 def test_quantidades(destino: Path):
-    for tipo in ("contrato", "email", "playbook", "norma"):
-        assert len(list((destino / tipo).glob("*.md"))) == 6, tipo
+    esperado = {"contrato": 8, "email": 6, "playbook": 6, "norma": 6}  # C7 e C8: documentos extras
+    for tipo, n in esperado.items():
+        assert len(list((destino / tipo).glob("*.md"))) == n, tipo
 
 
 def test_email_beta_na_pasta_beta(destino: Path):
