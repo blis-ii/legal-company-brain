@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app import db, mcp_servidor
+from app import central, db, mcp_servidor
 from app.agente.busca import Buscador, buscador_padrao
 from app.agente.contexto import carregar_grade
 from app.agente.grafo import Source, responder
@@ -232,6 +232,55 @@ def mcp(
 @app.get("/mcp")
 def mcp_sem_stream() -> Response:
     return Response(status_code=405, headers={"Allow": "POST"})
+
+
+# ---------- Central (Ato 4): resumo, alertas, exceções e trilha ----------
+
+
+@lru_cache
+def get_dados_spinal() -> dict:
+    """Playbook, normas, exceções e contratos: mesma pasta do grade.json."""
+    grade = Path(os.environ.get("GRADE_PATH", RAIZ / "data" / "spinal" / "grade.json"))
+    return central.carregar_dados(grade.parent)
+
+
+def get_pastas(pessoa: int, conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> list[str]:
+    pastas = db.pastas_da_pessoa(conn, pessoa)
+    if pastas is None:
+        raise HTTPException(403, "pessoa desconhecida")
+    return pastas
+
+
+Pastas = Annotated[list[str], Depends(get_pastas)]
+Grade = Annotated[dict, Depends(get_grade)]
+DadosSpinal = Annotated[dict, Depends(get_dados_spinal)]
+
+
+@app.get("/central/resumo")
+def central_resumo(pastas: Pastas, grade: Grade, dados: DadosSpinal) -> dict:
+    """Resumo do dia: pontos verificados, posições desatualizadas, pendências e exceções."""
+    return central.resumo(grade, dados, pastas)
+
+
+@app.get("/central/alertas")
+def central_alertas(pastas: Pastas, grade: Grade, dados: DadosSpinal) -> list[dict]:
+    """Alertas por severidade (crítico, alto, médio) e valor em jogo."""
+    return central.alertas(grade, dados, pastas)
+
+
+@app.get("/central/excecoes")
+def central_excecoes(pastas: Pastas, grade: Grade, dados: DadosSpinal) -> list[dict]:
+    """Exceções com dono, alcance, prazo e o que cada uma sustenta."""
+    return central.excecoes(grade, dados, pastas)
+
+
+@app.get("/central/trilha/{alteracao}")
+def central_trilha(alteracao: str, pastas: Pastas, grade: Grade, dados: DadosSpinal) -> dict:
+    """Por que estou vendo isso: lei, dispositivos, posições, modelos, exceções e contratos."""
+    t = central.trilha(grade, dados, pastas, alteracao)
+    if t is None:
+        raise HTTPException(404, "alteração legal não encontrada")
+    return t
 
 
 # ---------- Etapas 1 e 2: fontes e ingestão ----------
