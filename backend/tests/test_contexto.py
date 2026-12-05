@@ -131,3 +131,37 @@ def test_helena_ve_as_notas_completas(conn, grade):
     b = Falso(_t("P1", "playbook", "ESCRITORIO"), _t("C6", "contrato", "ALFA", "C6"))
     ctx = montar_contexto(conn, b, grade, "teto Pixel", _pessoa(conn, "Helena Lins"))
     assert any("BETA" in f.texto for f in ctx.fatos)
+
+
+def test_pergunta_escolhe_a_celula_certa(conn, grade):
+    # A busca trouxe juros (C2), mas a pergunta é sobre incidente da Embalix: vale C2 × P4.
+    b = Falso(_t("C2", "contrato", "ALFA", "C2"), _t("email_03_E3", "email", "ALFA", "C2"))
+    pergunta = "Qual o prazo de comunicação de incidente no contrato da Embalix?"
+    ctx = montar_contexto(conn, b, grade, pergunta, _pessoa(conn, "Helena Lins"))
+    titulos = [f.titulo for f in ctx.fatos]
+    assert "Grade de vigência, C2 × P4" in titulos
+    assert "Grade de vigência, C2 × P2" not in titulos
+    assert ctx.abster  # a regra diz que não há cláusula: abstenção
+
+
+def test_pergunta_com_clausula_nao_abstem(conn, grade):
+    b = Falso(_t("C4", "contrato", "ALFA", "C4"))
+    pergunta = "O prazo de incidente da DataGuard está coberto por exceção?"
+    ctx = montar_contexto(conn, b, grade, pergunta, _pessoa(conn, "Helena Lins"))
+    fato = next(f for f in ctx.fatos if f.titulo == "Grade de vigência, C4 × P4")
+    assert "expirou" in fato.texto
+    assert not ctx.abster
+    assert all("× P1" not in f.titulo for f in ctx.fatos)
+
+
+def test_contrato_nomeado_de_outra_pasta_nao_vaza(conn, grade):
+    pid = _pessoa(conn, "Rafa")  # só ALFA e ESCRITORIO
+    grade = {
+        **grade,
+        "pasta_do_contrato": {**grade["pasta_do_contrato"], "C9": "BETA"},
+        "apelidos": {**grade["apelidos"], "C9": "Fornecedora X"},
+        "celulas": grade["celulas"]
+        + [{"contrato": "C9", "posicao": "P4", "status": "nao_localizado"}],
+    }
+    ctx = montar_contexto(conn, Falso(), grade, "incidente da Fornecedora X", pid)
+    assert all("C9" not in f.titulo for f in ctx.fatos)

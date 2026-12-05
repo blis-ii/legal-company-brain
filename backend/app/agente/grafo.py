@@ -158,6 +158,8 @@ def construir(
         except Exception:  # Qdrant fora, coleção ausente…: falha fechada, sem 500.
             log.exception("falha na busca; abstendo")
             ctx = Contexto([])
+        if ctx.abster:  # a regra diz que a cláusula não existe: nada a citar
+            return {"fontes": []}
         return {"fontes": _fontes(ctx)}
 
     def responder(e: Estado) -> Estado:
