@@ -1,430 +1,450 @@
 {
- "_aviso": "Contratos FICTÍCIOS com gabarito conhecido por construção (gerador/gerar_contratos.py).",
- "clientes": [
-  {
-   "id": "ALFA",
-   "nome": "Alfa Alimentos S.A.",
-   "domicilio": "Campinas/SP"
-  },
-  {
-   "id": "BETA",
-   "nome": "Beta Logística Ltda.",
-   "domicilio": "Jundiaí/SP"
-  },
-  {
-   "id": "GAMA",
-   "nome": "Gama Cosméticos S.A.",
-   "domicilio": "São Paulo/SP"
-  }
- ],
- "contratos": [
-  {
-   "id": "C1",
-   "arquivo": "contratos/C1_nuvem_clara.md",
-   "cliente": "ALFA",
-   "fornecedor": "Nuvem Clara Tecnologia Ltda.",
-   "apelido": "Nuvem Clara",
-   "categoria": "TI",
-   "valor_anual": 360000,
-   "vigencia_fim": "2029-01-31",
-   "armadilhas": [
-    "índice de reajuste (IPCA) ≠ índice da mora (IGP-M)",
-    "SLA “limitado a 20%” não é o teto de responsabilidade",
-    "incidente em horas (48h ⇒ 2 dias úteis)",
-    "prazo de reclamação em meses perto do teto"
-   ],
-   "dificuldade": {
-    "P1": "facil",
-    "P2": "facil",
-    "P3": "facil",
-    "P4": "dificil",
-    "P5": "facil",
-    "P6": "facil"
-   },
-   "extracao": {
-    "P1": {
-     "clausula": "10.1",
-     "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
-     "valores": {
-      "limite_meses": 6
-     }
+  "_aviso": "Contratos FICTÍCIOS com gabarito conhecido por construção (gerador/gerar_contratos.py).",
+  "clientes": [
+    {
+      "id": "ALFA",
+      "nome": "Alfa Alimentos S.A.",
+      "domicilio": "Campinas/SP"
     },
-    "P2": {
-     "clausula": "5.1",
-     "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
-     "valores": {
-      "juros_am": 1.0,
-      "indice_correcao": "IGP-M"
-     }
+    {
+      "id": "BETA",
+      "nome": "Beta Logística Ltda.",
+      "domicilio": "Jundiaí/SP"
     },
-    "P3": {
-     "clausula": "3.3",
-     "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
-     "valores": {
-      "tributos_inclusos": true,
-      "revisao_tributaria": false
-     }
-    },
-    "P4": {
-     "clausula": "8.3",
-     "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 48 (quarenta e oito) horas contadas da ciência.",
-     "valores": {
-      "prazo_dias_uteis": 2
-     }
-    },
-    "P5": {
-     "clausula": "16.1",
-     "trecho": "Fica eleito o foro da Comarca de Campinas/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
-     "valores": {
-      "foro": "Campinas/SP"
-     }
-    },
-    "P6": {
-     "clausula": "15.1",
-     "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
-     "valores": {
-      "assinatura_eletronica": true,
-      "exige_testemunhas": false
-     }
+    {
+      "id": "GAMA",
+      "nome": "Gama Cosméticos S.A.",
+      "domicilio": "São Paulo/SP"
     }
-   }
-  },
-  {
-   "id": "C2",
-   "arquivo": "contratos/C2_embalix.md",
-   "cliente": "ALFA",
-   "fornecedor": "Embalix Embalagens S.A.",
-   "apelido": "Embalix",
-   "categoria": "Embalagens",
-   "valor_anual": 2400000,
-   "vigencia_fim": "2028-02-29",
-   "armadilhas": [
-    "sem cláusula de dados pessoais (o certo é se abster)",
-    "prazo de pagamento em dias úteis",
-    "cláusula tributária já menciona CBS/IBS"
-   ],
-   "dificuldade": {
-    "P1": "facil",
-    "P2": "facil",
-    "P3": "facil",
-    "P4": "ausente",
-    "P5": "dificil",
-    "P6": "facil"
-   },
-   "extracao": {
-    "P1": {
-     "clausula": "8.1",
-     "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 12 (doze) meses anteriores ao evento que der causa à reclamação.",
-     "valores": {
-      "limite_meses": 12
-     }
+  ],
+  "contratos": [
+    {
+      "id": "C1",
+      "arquivo": "contratos/C1_nuvem_clara.md",
+      "cliente": "ALFA",
+      "fornecedor": "Nuvem Clara Tecnologia Ltda.",
+      "apelido": "Nuvem Clara",
+      "categoria": "TI",
+      "valor_anual": 360000,
+      "vigencia_fim": "2029-01-31",
+      "armadilhas": [
+        "índice de reajuste (IPCA) ≠ índice da mora (IGP-M)",
+        "SLA “limitado a 20%” não é o teto de responsabilidade",
+        "incidente em horas (48h ⇒ 2 dias úteis)",
+        "prazo de reclamação em meses perto do teto"
+      ],
+      "dificuldade": {
+        "P1": "facil",
+        "P2": "facil",
+        "P3": "facil",
+        "P4": "dificil",
+        "P5": "facil",
+        "P6": "facil"
+      },
+      "extracao": {
+        "P1": {
+          "clausula": "10.1",
+          "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
+          "valores": {
+            "limite_meses": 6
+          }
+        },
+        "P2": {
+          "clausula": "5.1",
+          "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+          "valores": {
+            "juros_am": 1.0,
+            "indice_correcao": "IGP-M"
+          }
+        },
+        "P3": {
+          "clausula": "3.3",
+          "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
+          "valores": {
+            "tributos_inclusos": true,
+            "revisao_tributaria": false
+          }
+        },
+        "P4": {
+          "clausula": "8.3",
+          "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 48 (quarenta e oito) horas contadas da ciência.",
+          "valores": {
+            "prazo_dias_uteis": 2
+          }
+        },
+        "P5": {
+          "clausula": "16.1",
+          "trecho": "Fica eleito o foro da Comarca de Campinas/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+          "valores": {
+            "foro": "Campinas/SP"
+          }
+        },
+        "P6": {
+          "clausula": "15.1",
+          "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+          "valores": {
+            "assinatura_eletronica": true,
+            "exige_testemunhas": false
+          }
+        }
+      }
     },
-    "P2": {
-     "clausula": "5.1",
-     "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 2% (dois por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
-     "valores": {
-      "juros_am": 2.0,
-      "indice_correcao": "IGP-M"
-     }
+    {
+      "id": "C2",
+      "arquivo": "contratos/C2_embalix.md",
+      "cliente": "ALFA",
+      "fornecedor": "Embalix Embalagens S.A.",
+      "apelido": "Embalix",
+      "categoria": "Embalagens",
+      "valor_anual": 2400000,
+      "vigencia_fim": "2028-02-29",
+      "armadilhas": [
+        "sem cláusula de dados pessoais (o certo é se abster)",
+        "prazo de pagamento em dias úteis",
+        "cláusula tributária já menciona CBS/IBS"
+      ],
+      "dificuldade": {
+        "P1": "facil",
+        "P2": "facil",
+        "P3": "facil",
+        "P4": "ausente",
+        "P5": "dificil",
+        "P6": "facil"
+      },
+      "extracao": {
+        "P1": {
+          "clausula": "8.1",
+          "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 12 (doze) meses anteriores ao evento que der causa à reclamação.",
+          "valores": {
+            "limite_meses": 12
+          }
+        },
+        "P2": {
+          "clausula": "5.1",
+          "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 2% (dois por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+          "valores": {
+            "juros_am": 2.0,
+            "indice_correcao": "IGP-M"
+          }
+        },
+        "P3": {
+          "clausula": "3.3",
+          "trecho": "O preço é líquido de tributos, aos quais serão acrescidos os tributos incidentes na forma da legislação vigente, inclusive CBS e IBS, com revisão do preço caso a alteração da carga tributária ultrapasse 1 (um) ponto percentual.",
+          "valores": {
+            "tributos_inclusos": false,
+            "revisao_tributaria": true
+          }
+        },
+        "P4": null,
+        "P5": {
+          "clausula": "14.1",
+          "trecho": "Fica eleito o foro da Comarca de Joinville/SC, domicílio da CONTRATADA.",
+          "valores": {
+            "foro": "Joinville/SC"
+          }
+        },
+        "P6": {
+          "clausula": "13.1",
+          "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+          "valores": {
+            "assinatura_eletronica": true,
+            "exige_testemunhas": false
+          }
+        }
+      }
     },
-    "P3": {
-     "clausula": "3.3",
-     "trecho": "O preço é líquido de tributos, aos quais serão acrescidos os tributos incidentes na forma da legislação vigente, inclusive CBS e IBS, com revisão do preço caso a alteração da carga tributária ultrapasse 1 (um) ponto percentual.",
-     "valores": {
-      "tributos_inclusos": false,
-      "revisao_tributaria": true
-     }
+    {
+      "id": "C3",
+      "arquivo": "contratos/C3_frio_sul.md",
+      "cliente": "ALFA",
+      "fornecedor": "Frio Sul Logística Ltda.",
+      "apelido": "Frio Sul",
+      "categoria": "Logística",
+      "valor_anual": 1100000,
+      "vigencia_fim": "2027-01-14",
+      "armadilhas": [
+        "incidente “em prazo razoável” (valor indeterminado)",
+        "eliminação de dados em 30 dias não é o prazo de incidente",
+        "seguro de R$ 2 mi não é teto de responsabilidade"
+      ],
+      "dificuldade": {
+        "P1": "facil",
+        "P2": "facil",
+        "P3": "facil",
+        "P4": "dificil",
+        "P5": "facil",
+        "P6": "facil"
+      },
+      "extracao": {
+        "P1": {
+          "clausula": "9.1",
+          "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 3 (três) meses anteriores ao evento que der causa à reclamação.",
+          "valores": {
+            "limite_meses": 3
+          }
+        },
+        "P2": {
+          "clausula": "4.1",
+          "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+          "valores": {
+            "juros_am": 1.0,
+            "indice_correcao": "IGP-M"
+          }
+        },
+        "P3": {
+          "clausula": "3.3",
+          "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ICMS, não cabendo revisão por alteração da legislação tributária.",
+          "valores": {
+            "tributos_inclusos": true,
+            "revisao_tributaria": false
+          }
+        },
+        "P4": {
+          "clausula": "7.3",
+          "trecho": "Incidentes de segurança envolvendo dados pessoais serão comunicados à CONTRATANTE em prazo razoável.",
+          "valores": {
+            "prazo_dias_uteis": null
+          }
+        },
+        "P5": {
+          "clausula": "15.1",
+          "trecho": "Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+          "valores": {
+            "foro": "São Paulo/SP"
+          }
+        },
+        "P6": {
+          "clausula": "14.1",
+          "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+          "valores": {
+            "assinatura_eletronica": true,
+            "exige_testemunhas": false
+          }
+        }
+      }
     },
-    "P4": null,
-    "P5": {
-     "clausula": "14.1",
-     "trecho": "Fica eleito o foro da Comarca de Joinville/SC, domicílio da CONTRATADA.",
-     "valores": {
-      "foro": "Joinville/SC"
-     }
+    {
+      "id": "C4",
+      "arquivo": "contratos/C4_dataguard.md",
+      "cliente": "ALFA",
+      "fornecedor": "DataGuard Segurança da Informação Ltda.",
+      "apelido": "DataGuard",
+      "categoria": "TI",
+      "valor_anual": 480000,
+      "vigencia_fim": "2027-06-30",
+      "armadilhas": [
+        "arbitragem em São Paulo + foro de Campinas só para urgências",
+        "reajuste por IPCA ≠ mora por IGP-M"
+      ],
+      "dificuldade": {
+        "P1": "facil",
+        "P2": "facil",
+        "P3": "facil",
+        "P4": "facil",
+        "P5": "dificil",
+        "P6": "facil"
+      },
+      "extracao": {
+        "P1": {
+          "clausula": "10.1",
+          "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
+          "valores": {
+            "limite_meses": 6
+          }
+        },
+        "P2": {
+          "clausula": "5.1",
+          "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+          "valores": {
+            "juros_am": 1.0,
+            "indice_correcao": "IGP-M"
+          }
+        },
+        "P3": {
+          "clausula": "3.3",
+          "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
+          "valores": {
+            "tributos_inclusos": true,
+            "revisao_tributaria": false
+          }
+        },
+        "P4": {
+          "clausula": "8.3",
+          "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 10 (dez) dias úteis contados da ciência.",
+          "valores": {
+            "prazo_dias_uteis": 10
+          }
+        },
+        "P5": {
+          "clausula": "16.2",
+          "trecho": "Para medidas urgentes anteriores à instauração da arbitragem e para a execução da sentença arbitral, fica eleito o foro da Comarca de Campinas/SP.",
+          "valores": {
+            "foro": "Campinas/SP"
+          }
+        },
+        "P6": {
+          "clausula": "15.1",
+          "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+          "valores": {
+            "assinatura_eletronica": true,
+            "exige_testemunhas": false
+          }
+        }
+      }
     },
-    "P6": {
-     "clausula": "13.1",
-     "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
-     "valores": {
-      "assinatura_eletronica": true,
-      "exige_testemunhas": false
-     }
+    {
+      "id": "C5",
+      "arquivo": "contratos/C5_grao_bom.md",
+      "cliente": "ALFA",
+      "fornecedor": "Grão Bom Insumos Agrícolas Ltda.",
+      "apelido": "Grão Bom",
+      "categoria": "Insumos",
+      "valor_anual": 5000000,
+      "vigencia_fim": "2027-06-30",
+      "armadilhas": [
+        "teto como “um ano de faturamento” (= 12 meses)",
+        "reajuste por IGP-M ≠ mora por IPCA",
+        "assinatura física com testemunhas"
+      ],
+      "dificuldade": {
+        "P1": "dificil",
+        "P2": "facil",
+        "P3": "facil",
+        "P4": "ausente",
+        "P5": "facil",
+        "P6": "facil"
+      },
+      "extracao": {
+        "P1": {
+          "clausula": "8.1",
+          "trecho": "A responsabilidade da CONTRATADA fica limitada ao montante equivalente a um ano de faturamento deste Contrato, apurado retroativamente à data do evento.",
+          "valores": {
+            "limite_meses": 12
+          }
+        },
+        "P2": {
+          "clausula": "5.1",
+          "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IPCA.",
+          "valores": {
+            "juros_am": 1.0,
+            "indice_correcao": "IPCA"
+          }
+        },
+        "P3": {
+          "clausula": "3.3",
+          "trecho": "O preço inclui os tributos incidentes. Na hipótese de alteração da carga tributária decorrente da implantação da CBS e do IBS (EC 132/2023 e LC 214/2025), as partes renegociarão o preço de boa-fé, preservado o equilíbrio econômico do Contrato.",
+          "valores": {
+            "tributos_inclusos": true,
+            "revisao_tributaria": true
+          }
+        },
+        "P4": null,
+        "P5": {
+          "clausula": "13.1",
+          "trecho": "Fica eleito o foro da Comarca de Campinas/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+          "valores": {
+            "foro": "Campinas/SP"
+          }
+        },
+        "P6": {
+          "clausula": "12.1",
+          "trecho": "O presente instrumento será assinado em 2 (duas) vias físicas de igual teor, na presença de 2 (duas) testemunhas, com firma reconhecida.",
+          "valores": {
+            "assinatura_eletronica": false,
+            "exige_testemunhas": true
+          }
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "arquivo": "contratos/C6_pixel.md",
+      "cliente": "ALFA",
+      "fornecedor": "Pixel Marketing Digital Ltda.",
+      "apelido": "Pixel",
+      "categoria": "Marketing",
+      "valor_anual": 220000,
+      "vigencia_fim": "2027-09-30",
+      "armadilhas": [
+        "incidente em 72 horas (⇒ 3 dias úteis)",
+        "assinatura escondida nas disposições gerais",
+        "prazo de reclamação de 12 meses ≠ teto de 6"
+      ],
+      "dificuldade": {
+        "P1": "facil",
+        "P2": "facil",
+        "P3": "facil",
+        "P4": "dificil",
+        "P5": "facil",
+        "P6": "dificil"
+      },
+      "extracao": {
+        "P1": {
+          "clausula": "8.1",
+          "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
+          "valores": {
+            "limite_meses": 6
+          }
+        },
+        "P2": {
+          "clausula": "4.1",
+          "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+          "valores": {
+            "juros_am": 1.0,
+            "indice_correcao": "IGP-M"
+          }
+        },
+        "P3": {
+          "clausula": "3.3",
+          "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
+          "valores": {
+            "tributos_inclusos": true,
+            "revisao_tributaria": false
+          }
+        },
+        "P4": {
+          "clausula": "6.3",
+          "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 72 (setenta e duas) horas contadas da ciência.",
+          "valores": {
+            "prazo_dias_uteis": 3
+          }
+        },
+        "P5": {
+          "clausula": "13.1",
+          "trecho": "Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+          "valores": {
+            "foro": "São Paulo/SP"
+          }
+        },
+        "P6": {
+          "clausula": "12.4",
+          "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+          "valores": {
+            "assinatura_eletronica": true,
+            "exige_testemunhas": false
+          }
+        }
+      }
+    },
+    {
+      "id": "C7",
+      "arquivo": "contratos/C7_rota_verde.md",
+      "cliente": "BETA",
+      "fornecedor": "Rota Verde Transportes Ltda.",
+      "apelido": "Rota Verde",
+      "categoria": "Logística",
+      "valor_anual": 1020000,
+      "vigencia_fim": "2028-01-31"
+    },
+    {
+      "id": "C8",
+      "arquivo": "contratos/C8_lumen.md",
+      "cliente": "ALFA",
+      "fornecedor": "Lumen Treinamentos Ltda.",
+      "apelido": "Lumen",
+      "categoria": "Treinamento",
+      "valor_anual": 240000,
+      "vigencia_fim": "2027-02-28"
     }
-   }
-  },
-  {
-   "id": "C3",
-   "arquivo": "contratos/C3_frio_sul.md",
-   "cliente": "ALFA",
-   "fornecedor": "Frio Sul Logística Ltda.",
-   "apelido": "Frio Sul",
-   "categoria": "Logística",
-   "valor_anual": 1100000,
-   "vigencia_fim": "2027-01-14",
-   "armadilhas": [
-    "incidente “em prazo razoável” (valor indeterminado)",
-    "eliminação de dados em 30 dias não é o prazo de incidente",
-    "seguro de R$ 2 mi não é teto de responsabilidade"
-   ],
-   "dificuldade": {
-    "P1": "facil",
-    "P2": "facil",
-    "P3": "facil",
-    "P4": "dificil",
-    "P5": "facil",
-    "P6": "facil"
-   },
-   "extracao": {
-    "P1": {
-     "clausula": "9.1",
-     "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 3 (três) meses anteriores ao evento que der causa à reclamação.",
-     "valores": {
-      "limite_meses": 3
-     }
-    },
-    "P2": {
-     "clausula": "4.1",
-     "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
-     "valores": {
-      "juros_am": 1.0,
-      "indice_correcao": "IGP-M"
-     }
-    },
-    "P3": {
-     "clausula": "3.3",
-     "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ICMS, não cabendo revisão por alteração da legislação tributária.",
-     "valores": {
-      "tributos_inclusos": true,
-      "revisao_tributaria": false
-     }
-    },
-    "P4": {
-     "clausula": "7.3",
-     "trecho": "Incidentes de segurança envolvendo dados pessoais serão comunicados à CONTRATANTE em prazo razoável.",
-     "valores": {
-      "prazo_dias_uteis": null
-     }
-    },
-    "P5": {
-     "clausula": "15.1",
-     "trecho": "Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
-     "valores": {
-      "foro": "São Paulo/SP"
-     }
-    },
-    "P6": {
-     "clausula": "14.1",
-     "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
-     "valores": {
-      "assinatura_eletronica": true,
-      "exige_testemunhas": false
-     }
-    }
-   }
-  },
-  {
-   "id": "C4",
-   "arquivo": "contratos/C4_dataguard.md",
-   "cliente": "ALFA",
-   "fornecedor": "DataGuard Segurança da Informação Ltda.",
-   "apelido": "DataGuard",
-   "categoria": "TI",
-   "valor_anual": 480000,
-   "vigencia_fim": "2027-06-30",
-   "armadilhas": [
-    "arbitragem em São Paulo + foro de Campinas só para urgências",
-    "reajuste por IPCA ≠ mora por IGP-M"
-   ],
-   "dificuldade": {
-    "P1": "facil",
-    "P2": "facil",
-    "P3": "facil",
-    "P4": "facil",
-    "P5": "dificil",
-    "P6": "facil"
-   },
-   "extracao": {
-    "P1": {
-     "clausula": "10.1",
-     "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
-     "valores": {
-      "limite_meses": 6
-     }
-    },
-    "P2": {
-     "clausula": "5.1",
-     "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
-     "valores": {
-      "juros_am": 1.0,
-      "indice_correcao": "IGP-M"
-     }
-    },
-    "P3": {
-     "clausula": "3.3",
-     "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
-     "valores": {
-      "tributos_inclusos": true,
-      "revisao_tributaria": false
-     }
-    },
-    "P4": {
-     "clausula": "8.3",
-     "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 10 (dez) dias úteis contados da ciência.",
-     "valores": {
-      "prazo_dias_uteis": 10
-     }
-    },
-    "P5": {
-     "clausula": "16.2",
-     "trecho": "Para medidas urgentes anteriores à instauração da arbitragem e para a execução da sentença arbitral, fica eleito o foro da Comarca de Campinas/SP.",
-     "valores": {
-      "foro": "Campinas/SP"
-     }
-    },
-    "P6": {
-     "clausula": "15.1",
-     "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
-     "valores": {
-      "assinatura_eletronica": true,
-      "exige_testemunhas": false
-     }
-    }
-   }
-  },
-  {
-   "id": "C5",
-   "arquivo": "contratos/C5_grao_bom.md",
-   "cliente": "ALFA",
-   "fornecedor": "Grão Bom Insumos Agrícolas Ltda.",
-   "apelido": "Grão Bom",
-   "categoria": "Insumos",
-   "valor_anual": 5000000,
-   "vigencia_fim": "2027-06-30",
-   "armadilhas": [
-    "teto como “um ano de faturamento” (= 12 meses)",
-    "reajuste por IGP-M ≠ mora por IPCA",
-    "assinatura física com testemunhas"
-   ],
-   "dificuldade": {
-    "P1": "dificil",
-    "P2": "facil",
-    "P3": "facil",
-    "P4": "ausente",
-    "P5": "facil",
-    "P6": "facil"
-   },
-   "extracao": {
-    "P1": {
-     "clausula": "8.1",
-     "trecho": "A responsabilidade da CONTRATADA fica limitada ao montante equivalente a um ano de faturamento deste Contrato, apurado retroativamente à data do evento.",
-     "valores": {
-      "limite_meses": 12
-     }
-    },
-    "P2": {
-     "clausula": "5.1",
-     "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IPCA.",
-     "valores": {
-      "juros_am": 1.0,
-      "indice_correcao": "IPCA"
-     }
-    },
-    "P3": {
-     "clausula": "3.3",
-     "trecho": "O preço inclui os tributos incidentes. Na hipótese de alteração da carga tributária decorrente da implantação da CBS e do IBS (EC 132/2023 e LC 214/2025), as partes renegociarão o preço de boa-fé, preservado o equilíbrio econômico do Contrato.",
-     "valores": {
-      "tributos_inclusos": true,
-      "revisao_tributaria": true
-     }
-    },
-    "P4": null,
-    "P5": {
-     "clausula": "13.1",
-     "trecho": "Fica eleito o foro da Comarca de Campinas/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
-     "valores": {
-      "foro": "Campinas/SP"
-     }
-    },
-    "P6": {
-     "clausula": "12.1",
-     "trecho": "O presente instrumento será assinado em 2 (duas) vias físicas de igual teor, na presença de 2 (duas) testemunhas, com firma reconhecida.",
-     "valores": {
-      "assinatura_eletronica": false,
-      "exige_testemunhas": true
-     }
-    }
-   }
-  },
-  {
-   "id": "C6",
-   "arquivo": "contratos/C6_pixel.md",
-   "cliente": "ALFA",
-   "fornecedor": "Pixel Marketing Digital Ltda.",
-   "apelido": "Pixel",
-   "categoria": "Marketing",
-   "valor_anual": 220000,
-   "vigencia_fim": "2027-09-30",
-   "armadilhas": [
-    "incidente em 72 horas (⇒ 3 dias úteis)",
-    "assinatura escondida nas disposições gerais",
-    "prazo de reclamação de 12 meses ≠ teto de 6"
-   ],
-   "dificuldade": {
-    "P1": "facil",
-    "P2": "facil",
-    "P3": "facil",
-    "P4": "dificil",
-    "P5": "facil",
-    "P6": "dificil"
-   },
-   "extracao": {
-    "P1": {
-     "clausula": "8.1",
-     "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
-     "valores": {
-      "limite_meses": 6
-     }
-    },
-    "P2": {
-     "clausula": "4.1",
-     "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
-     "valores": {
-      "juros_am": 1.0,
-      "indice_correcao": "IGP-M"
-     }
-    },
-    "P3": {
-     "clausula": "3.3",
-     "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
-     "valores": {
-      "tributos_inclusos": true,
-      "revisao_tributaria": false
-     }
-    },
-    "P4": {
-     "clausula": "6.3",
-     "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 72 (setenta e duas) horas contadas da ciência.",
-     "valores": {
-      "prazo_dias_uteis": 3
-     }
-    },
-    "P5": {
-     "clausula": "13.1",
-     "trecho": "Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
-     "valores": {
-      "foro": "São Paulo/SP"
-     }
-    },
-    "P6": {
-     "clausula": "12.4",
-     "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
-     "valores": {
-      "assinatura_eletronica": true,
-      "exige_testemunhas": false
-     }
-    }
-   }
-  }
- ]
+  ]
 }
