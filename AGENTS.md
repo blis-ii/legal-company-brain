@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de qualquer tarefa. Ele diz o que é o projeto, o que já existe, o que foi decidido e qual é o próximo passo. **Atualize a seção "Estado atual" ao terminar uma etapa.**
 >
-> Última atualização: 05/12/2026, 14h40.
+> Última atualização: 05/12/2026, fim da tarde (etapas 3 a 5 implementadas).
 
 ## 1. O projeto em uma frase
 
@@ -39,18 +39,18 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 |---|---|
 | 1. Fontes (Gmail via IMAP, `.eml` de backup) | ✅ pronta em `feat/ingestao` (IMAP testado com mock; falta testar com uma conta Gmail real) |
 | 2. Ingestão e normalização | ✅ pronta em `feat/ingestao` |
-| 3. Camada de conhecimento (`.md` → Qdrant) | 🟡 em design. O embedding no Qdrant é feito pelo sistema **de um colega do time**; nós geramos os `.md` |
-| 4. Motor de contexto | 🟡 em design (junto com a 5) |
-| 5. Agente de IA com guardrail | 🟡 em design: caminho **A** escolhido (ver §5) |
-| 6. Interface e auditoria | ⬜ não começou (o frontend só chama o `/ask` de exemplo) |
+| 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/busca-por-pasta`) indexa |
+| 4. Motor de contexto | ✅ `app/agente/contexto.py`: busca por pasta, conferência dupla no nosso banco, fatos de vigência de `grade.json` |
+| 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock` testado; **DeepSeek ainda não testado com chave real** |
+| 6. Interface e auditoria | ⬜ não começou. **O `/ask` agora exige `pessoa`**: o frontend precisa mandar `{question, pessoa}` |
 
-**Próximo passo:** escrever o design das etapas 3 a 5 em `docs/superpowers/specs/` e obter a aprovação do dono **antes** de qualquer código.
+**Próximo passo:** rodar o placar com `LLM_PROVIDER=deepseek` (`docs/placar-mock.md` tem o resultado em mock: 19/21 fontes, 0/2 abstenções); juntar com o frontend; o dono decide sobre push/PR das duas branches.
 
 ### O que existe em `feat/ingestao` (backend, Python 3.12 + FastAPI + SQLite)
 
 ```
 backend/app/
-  main.py               API: /health, /ask (stub), /sincronizar, /contexto, /revisao, /vinculos/{id}/confirmar
+  main.py               API: /health, /ask {question, pessoa}, /sincronizar, /contexto, /revisao, /vinculos/{id}/confirmar
   db.py, schema.sql     banco SQLite, seed, consultas com acesso por pasta
   ingestao/
     assunto.py          lê o assunto "ESCRITÓRIO - TEMA - CLIENTE" (ignora Re:/Fwd:/ENC:)
@@ -60,12 +60,22 @@ backend/app/
     leitor_imap.py      Gmail somente leitura, BODY.PEEK só das partes de texto
     identificacao.py    contrato e versão por regra + thread; natureza da mensagem
     pipeline.py         ingestão idempotente por Message-ID
-data/seed.json          pastas, pessoas, clientes e contratos SINTÉTICOS
+  conhecimento/exportar.py  etapa 3: um .md por fonte (contrato, e-mail, playbook, norma)
+  agente/busca.py       busca no Qdrant do colega filtrada por pasta (mesmo modelo de embedding)
+  agente/contexto.py    pastas da pessoa + conferência dupla + fatos de vigência (regra)
+  agente/grafo.py       pipeline LangGraph, prompt, citações [n], abstenção
+  agente/guardrails.py  injeção/fraude na entrada; só segredos removidos na saída
+  agente/juiz.py        juiz de saída (LLM) adaptado do ia-eko
+  agente/llm.py         DeepSeek (httpx) e mock; cai para extrativo se o LLM falhar
+  avaliacao.py          placar das 25 perguntas do gabarito
+data/seed.json          pastas, pessoas, clientes e contratos SINTÉTICOS (+ Lins & Moraes: Helena=3, Paulo=4, Rafa=5)
+data/spinal/            pacote Spinal (fictício): contratos, e-mails, playbook, normas, gabarito, grade.json
+scripts/preparar_demo.sh  exporta .md → ingest-md → sobe a API
 data/emails/*.eml       roteiro da demo (gerado por data/emails/gerar.py)
 docs/emails-de-teste.md os mesmos e-mails, para enviar pelo Gmail
 ```
 
-Specs e plano já executados: `docs/superpowers/specs/2026-12-05-fontes-e-ingestao-design.md`, `docs/superpowers/specs/2026-12-05-validacao-design.md`, `docs/superpowers/plans/2026-12-05-fontes-e-ingestao.md`.
+Specs e planos já executados: `docs/superpowers/specs/2026-12-05-fontes-e-ingestao-design.md`, `docs/superpowers/specs/2026-12-05-validacao-design.md`, `docs/superpowers/plans/2026-12-05-fontes-e-ingestao.md`, `docs/superpowers/specs/2026-12-05-conhecimento-e-agente-design.md`, `docs/superpowers/plans/2026-12-05-conhecimento-e-agente.md`.
 
 ## 5. Decisões tomadas (não reabrir sem o dono)
 
@@ -78,10 +88,14 @@ Specs e plano já executados: `docs/superpowers/specs/2026-12-05-fontes-e-ingest
 | 05/12 | LLM: **DeepSeek** (`LLM_PROVIDER=deepseek`, já suportado pelo `ia-eko`). |
 | 05/12 | **Não** haverá mascaramento de dados por perfil (ex.: esconder CPF do estagiário). Quem tem acesso à pasta vê tudo. |
 | 05/12 | Frontend em React + Vite (não Next.js). |
+| 05/12 | Contrato com o colega: **um `.md` por fonte** com cabeçalho `id, tipo, pasta, titulo, contrato, data, autor, suspeita_injecao`; o colega indexa com `ingest-md` (corte por cláusula, IDs `uuid5`, busca por pasta). Detalhes: spec das etapas 3 a 5, §6. |
+| 05/12 | Banco para escritórios maiores: **PostgreSQL (Neon)**, schema `fontes.*` que o colega já portou. A demo segue no SQLite. |
+| 05/12 | Perguntas da demo = as 25 de `data/spinal/gabarito_perguntas.json` (roteiro ao vivo de 6 no spec, §2); o placar entra no pitch. |
+| 05/12 | Vigência vem da **regra** (`grade.json`), nunca do LLM. Pastas: `ALFA`, `BETA`, `GAMA` (por cliente) e `ESCRITORIO` (playbook e normas). |
 
 ### Pendente de decisão
-- Formato do `.md` e o contrato com o sistema do colega. **Proposta (não aprovada):** um `.md` por e-mail, com cabeçalho YAML contendo `message_id` (ID estável para substituir sem duplicar), `pasta`, `cliente`, `contrato`, `versao`, `status_vinculo`, `suspeita_injecao` e `data`. A `pasta` vai para o payload do Qdrant para filtrar o acesso na busca.
-- Qual banco substitui o SQLite (o `ia-eko` usa PostgreSQL, MongoDB, Redis e Neo4j opcional).
+- Push/PR da `feat/ingestao` e da `feat/busca-por-pasta` do colega (só com o dono).
+- Usar o DeepSeek pela API própria ou pelo Bedrock do evento (`deepseek.v3.2`; ainda não implementado).
 
 ## 6. O que aproveitar do `ia-eko` (caminho A)
 

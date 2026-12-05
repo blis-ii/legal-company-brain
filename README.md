@@ -60,6 +60,25 @@ curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou 
 
 Guardrails: a caixa é aberta em somente leitura, só e-mails com assunto `ESCRITÓRIO - ...` são lidos, anexos nunca são baixados, links nunca são acessados e o texto de um e-mail nunca é tratado como instrução.
 
+## Demo: etapas 3 a 5 (conhecimento, contexto e agente)
+
+Base: o pacote Spinal (fictício) em `data/spinal/`. Precisa do repositório do colega em `../context-engine` (branch `feat/busca-por-pasta`).
+
+```bash
+python -m venv backend/.venv && backend/.venv/Scripts/pip install -e "backend[dev]" -r ../context-engine/engine/requirements.txt
+scripts/preparar_demo.sh          # exporta os .md, indexa no Qdrant local (.data/qdrant) e sobe a API
+# sem internet: LCB_EMBEDDER=hashing scripts/preparar_demo.sh
+# com IA: DEEPSEEK_API_KEY=... LLM_PROVIDER=deepseek scripts/preparar_demo.sh
+```
+
+```bash
+curl -s localhost:8000/ask -H 'content-type: application/json'   -d '{"question": "Qual o prazo de comunicação de incidente no contrato da DataGuard?", "pessoa": 3}'
+```
+
+Pessoas: Helena Lins (3) e Paulo Moraes (4) veem todas as pastas; Rafa (5), estagiário, só `ALFA` e `ESCRITORIO`.
+Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
+Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3` (resultado em mock: `docs/placar-mock.md`).
+
 ## Princípio do projeto
 
 > **Toda resposta cita a fonte.** O desafio do BLIS II é levar o conhecimento jurídico *com a fonte certa* a quem precisa usá-lo. Por isso o endpoint `/ask` já devolve `answer` + `sources[]` desde o primeiro commit.
