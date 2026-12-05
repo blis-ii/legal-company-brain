@@ -1,15 +1,44 @@
 # Compose usado na EC2. Os caminhos são relativos à raiz do pacote que o publicar.sh monta.
+# Backend e indexador precisam ver o MESMO Qdrant, coleção e modelo de embedding.
+x-conhecimento: &conhecimento
+  QDRANT_URL: path:/estado/qdrant
+  QDRANT_COLLECTION: lcb_conhecimento
+  LCB_EMBEDDER: fastembed
+  EMBED_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  FASTEMBED_CACHE_PATH: /estado/fastembed   # o modelo baixa uma vez só
+  HF_HOME: /estado/hf
+
 services:
   backend:
     build: ./backend
     env_file: .env.aws
     environment:
+      <<: *conhecimento
       DB_PATH: /estado/blis.db
-      HF_HOME: /estado/hf          # cache do modelo de embedding sobrevive a reinícios
+      GRADE_PATH: /data/spinal/grade.json
     volumes:
       - ./data:/data:ro            # RAIZ do app no container é "/", então data/ fica em /data
       - estado:/estado
     restart: unless-stopped
+
+  # Gera o índice: .md (nosso exportador) -> Qdrant (ingest-md do context-engine).
+  # Roda sob demanda: docker compose --profile indexar run --rm indexador
+  indexador:
+    profiles: [indexar]
+    build:
+      context: ./context-engine
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        WORKDIR /engine
+        COPY requirements.txt ./
+        RUN pip install --no-cache-dir -r requirements.txt
+        COPY . .
+    environment:
+      <<: *conhecimento
+      LCB_VECTORS: qdrant
+    volumes:
+      - estado:/estado
+    command: ["python", "-m", "lcb.cli", "ingest-md", "/estado/md"]
 
   frontend:
     build:
