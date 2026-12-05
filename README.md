@@ -146,6 +146,14 @@ LIMPAR_BANCO=1 deploy/aws/publicar.sh <ref_backend> <ref_frontend>   # build, .m
 
 Variáveis da aplicação (`LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID`, `MCP_TOKENS`) ficam em `deploy/aws/.env.aws`, ignorado pelo git. A política do evento nega o `deepseek.v3.2`; usamos `us.anthropic.claude-sonnet-4-5-20250929-v1:0`. Detalhes em [`deploy/aws/README.md`](deploy/aws/README.md).
 
+## Monitor de normas (fontes oficiais)
+
+`python -m app.normas.monitor` confere cada fundamento do playbook (`data/spinal/normas.json`) nas fontes oficiais: o **LexML** resolve a URN para a norma no Senado e os **dados abertos do Senado** listam, por dispositivo, as normas que o alteraram. Alteração assinada depois da revisão da posição gera alerta, por regra (sem LLM). Norma que a base do escritório ainda não conhece sai como `fora_da_base`.
+
+- Relatório em `data/spinal/monitor_normas.json` (verificado em 05/12/2026: P2 alterada pela Lei 14.905/2024; P6 alterada pela Lei 14.711/2023, que a base ainda não tinha).
+- `GET /normas/monitor` (com login) devolve o relatório; o agente cita o achado como "Monitor oficial da posição Pn".
+- No deploy, o `publicar.sh` roda a verificação ao vivo; se a fonte oficial falhar, vale o relatório do pacote.
+
 ## Contribuindo
 
 **Não há push direto na `main`.** Toda mudança entra por Pull Request. Depois de clonar, ative os hooks do repositório uma vez:
