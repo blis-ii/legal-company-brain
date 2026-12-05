@@ -46,7 +46,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 | 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/context-engine`, PR #15) indexa |
 | 4. Motor de contexto | ✅ `app/agente/contexto.py`: busca por pasta, conferência dupla no nosso banco, fatos de vigência de `grade.json` |
 | 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock`: 19/21 fontes certas, 0/2 abstenções. **DeepSeek (chave real): 14/21 fontes certas, 2/2 abstenções**; as perdas eram abstenções porque a busca não trazia a cláusula certa. A busca híbrida do PR #18 (100 candidatos reordenados por vetor + palavras + contrato citado) subiu para **18/21 fontes, 2/2 abstenções** (faltam Q3, Q9 e Q25). As citações `[n]` seguem a ordem de `sources` e o juiz tolera texto em volta do JSON (PR #17) |
-| 6. Interface e auditoria | ⬜ não começou. **O `/ask` agora exige `pessoa`**: o frontend precisa mandar `{question, pessoa}` |
+| 6. Interface e auditoria | ⬜ não começou. **Login obrigatório**: o frontend faz `POST /sessao {email}` e manda `Authorization: Bearer <token>` no `/ask {question}` e na `/central/*` |
 
 **Próximo passo:** o dono abre os PRs, nesta ordem: `feat/login-escritorio` → `feat/cerebro-mcp` → `feat/central` → `feat/deploy-aws`; republicar a EC2 depois do merge; ajustar o frontend (PR #15) ao login; etapa 6. A API não lê o `.env` sozinha: carregue com `set -a; . ./.env; set +a` antes do `scripts/preparar_demo.sh`.
 
@@ -54,7 +54,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 
 ```
 backend/app/
-  main.py               API: /health, /sistema, /sessao {email}, /ask {question, pessoa}, /sincronizar?pessoa=, /contexto, /revisao, /vinculos/{id}/confirmar
+  main.py               API: /health, /sistema, /sessao {email} → token; com Bearer: /ask {question}, /central/*, /sincronizar, /contexto, /revisao, /vinculos/{id}/confirmar
   db.py, schema.sql     banco SQLite, seed, consultas com acesso por pasta
   ingestao/
     assunto.py          lê o assunto "ESCRITÓRIO - TEMA - CLIENTE" (ignora Re:/Fwd:/ENC:)
@@ -124,7 +124,7 @@ ruff check . && ruff format --check . && pytest -q      # o mesmo que o CI roda
 uvicorn app.main:app --reload                           # http://localhost:8000/docs
 ```
 
-Demo sem Gmail: `POST /sincronizar?origem=eml&pessoa=1`, depois `GET /contexto?contrato=CTR-0042&pessoa=1` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051&pessoa=2` (Lucas, 403). Roteiro completo no `README.md`.
+Demo sem Gmail: login em `POST /sessao {email}` (devolve `token`); com `Authorization: Bearer <token>`: `POST /sincronizar?origem=eml`, `GET /contexto?contrato=CTR-0042` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051` (Lucas, 403). Roteiro completo no `README.md`.
 
 ## 8. Regras de trabalho
 

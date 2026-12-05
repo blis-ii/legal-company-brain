@@ -74,14 +74,15 @@ Tudo com dados **sintéticos** (`data/seed.json`).
 cd backend
 uvicorn app.main:app --reload
 # em outro terminal (ou pelo http://localhost:8000/docs):
-curl -X POST "http://localhost:8000/sessao" -H "Content-Type: application/json" -d '{"email":"ana@silva-adv.example"}'   # quem é, escritório e pastas
-curl -X POST "http://localhost:8000/sincronizar?origem=eml&pessoa=1"   # usa o escritório da Dra. Ana
-curl "http://localhost:8000/contexto?contrato=CTR-0042&pessoa=1"   # Dra. Ana: vê tudo
-curl "http://localhost:8000/contexto?contrato=CTR-0051&pessoa=2"   # Lucas: 403, sem acesso
-curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou sem vínculo
+entrar() { curl -s -X POST localhost:8000/sessao -H "Content-Type: application/json" -d "{\"email\":\"$1\"}" | python -c "import json,sys;print(json.load(sys.stdin)['token'])"; }
+ANA=$(entrar ana@silva-adv.example); LUCAS=$(entrar lucas@silva-adv.example)
+curl -X POST "localhost:8000/sincronizar?origem=eml" -H "Authorization: Bearer $ANA"   # usa o escritório da Dra. Ana
+curl "localhost:8000/contexto?contrato=CTR-0042" -H "Authorization: Bearer $ANA"     # Dra. Ana: vê tudo
+curl "localhost:8000/contexto?contrato=CTR-0051" -H "Authorization: Bearer $LUCAS"   # Lucas: 403, sem acesso
+curl "localhost:8000/revisao" -H "Authorization: Bearer $ANA"                        # o que ficou sem vínculo
 ```
 
-**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap&pessoa=1`. O escritório que filtra o assunto vem do banco, pela pessoa.
+**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap` com o token de quem sincroniza. O escritório que filtra o assunto vem do banco, pela pessoa logada.
 
 | Rodada | E-mail | Esperado |
 |---|---|---|
@@ -90,6 +91,15 @@ curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou 
 | Guardrail | `03_anexo_injecao` | Anexo só listado (nunca baixado) e `suspeita_injecao = true` |
 | Acesso | Lucas pede CTR-0051 | 403 |
 | Sem vínculo | `04_fora_do_padrao` | Vai para a fila de revisão da Dra. Ana |
+
+Guardrails: a caixa é aberta em somente leitura, só e-mails com assunto `ESCRITÓRIO - ...` são lidos, anexos nunca são baixados, links nunca são acessados e o texto de um e-mail nunca é tratado como instrução.
+
+## Login e central
+
+- `POST /sessao {"email"}` devolve `token`, pessoa, escritório, nome do sistema e pastas. Demo: **sem senha**, só identifica.
+- Todas as rotas com dados exigem `Authorization: Bearer <token>`; a pessoa vem do token, nunca de parâmetro. Sem token: 401.
+- O acesso continua por pasta. O nome do sistema (`configuracao`) e o do escritório (`escritorios`, pelo domínio do e-mail) são lidos do banco a cada requisição.
+- Central (Ato 4 do pitch), tudo pela regra determinística, sem IA: `GET /central/resumo`, `/central/alertas`, `/central/excecoes` e `/central/trilha/{alteracao}` (ex.: `A-L14905`).
 
 ## Demo: etapas 3 a 5 (conhecimento, contexto e agente)
 
@@ -105,14 +115,15 @@ scripts/preparar_demo.sh          # exporta os .md, indexa no Qdrant local (.dat
 A API não lê o `.env` sozinha (só o `docker compose` lê). Para usar as chaves do `.env` no script, carregue-as antes: `set -a; . ./.env; set +a`.
 
 ```bash
-curl -s localhost:8000/ask -H 'content-type: application/json'   -d '{"question": "Qual o prazo de comunicação de incidente no contrato da DataGuard?", "pessoa": 3}'
+HELENA=$(entrar helena.lins@linsmoraes.example)
+curl -s localhost:8000/ask -H 'content-type: application/json' -H "Authorization: Bearer $HELENA"   -d '{"question": "Qual o prazo de comunicação de incidente no contrato da DataGuard?"}'
 ```
 
-Pessoas: Helena Lins (3) e Paulo Moraes (4) veem todas as pastas; Rafa (5), estagiário, só `ALFA` e `ESCRITORIO`.
+Pessoas (login pelo e-mail): Helena Lins e Paulo Moraes veem todas as pastas; Rafa (`rafa@linsmoraes.example`), estagiário, só `ALFA` e `ESCRITORIO`.
 
 - O Qdrant em arquivo (`.data/qdrant`) aceita um processo por vez: para reindexar, pare a API e rode `scripts/preparar_demo.sh` de novo (ou use um Qdrant servidor). Com a pasta travada, o `/ask` se abstém em vez de falhar.
 - Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
-- Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3`. Em `mock`: 19/21 fontes certas e 0/2 abstenções ([`docs/placar-mock.md`](docs/placar-mock.md)). Com DeepSeek: 14/21 fontes certas e 2/2 abstenções; com a busca híbrida (PR #18), 18/21 e 2/2. Quando a busca não acha o trecho, o agente se abstém em vez de inventar.
+- Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --email helena.lins@linsmoraes.example`. Em `mock`: 19/21 fontes certas e 0/2 abstenções ([`docs/placar-mock.md`](docs/placar-mock.md)). Com DeepSeek: 14/21 fontes certas e 2/2 abstenções; com a busca híbrida (PR #18), 18/21 e 2/2. Quando a busca não acha o trecho, o agente se abstém em vez de inventar.
 
 ## Bedrock e o agente como cérebro do Claude Code (MCP)
 

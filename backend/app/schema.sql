@@ -29,6 +29,13 @@ CREATE TABLE IF NOT EXISTS pessoas (
     escritorio_id INTEGER REFERENCES escritorios(id)  -- o escritório não define acesso: pasta é pasta
 );
 
+-- Sessões de login: o token identifica a pessoa; nenhuma rota aceita "pessoa" vinda do cliente.
+CREATE TABLE IF NOT EXISTS sessoes (
+    token     TEXT PRIMARY KEY,
+    pessoa_id INTEGER NOT NULL REFERENCES pessoas(id),
+    criada_em TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS acessos (
     pessoa_id INTEGER NOT NULL REFERENCES pessoas(id),
     pasta_id  INTEGER NOT NULL REFERENCES pastas(id),

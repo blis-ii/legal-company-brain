@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app import db, main
 from app.db import carregar_seed, conectar
+from tests.conftest import entrar
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -45,7 +46,9 @@ def test_sessao_por_email(api):
     c, _ = api
     r = c.post("/sessao", json={"email": "  Helena.Lins@LinsMoraes.example "})
     assert r.status_code == 200
-    assert r.json() == {
+    corpo = r.json()
+    assert len(corpo.pop("token")) >= 32
+    assert corpo == {
         "pessoa": 3,
         "nome": "Helena Lins",
         "papel": "advogado",
@@ -72,7 +75,7 @@ def test_sessao_email_desconhecido(api):
 def test_sincronizar_usa_o_escritorio_de_quem_esta_logado(api):
     c, conn = api
     # Os e-mails das fixtures são "SILVA ADVOGADOS - ...": para a Ana, o assunto é do escritório.
-    ana = c.post("/sincronizar", params={"origem": "eml", "pessoa": 1}).json()
+    ana = c.post("/sincronizar?origem=eml", headers=entrar(c, conn, 1)).json()
     assert ana["novas"] == 5 and ana["sem_vinculo"] == 1
     assert _assuntos_lidos(conn) > 0
 
@@ -80,7 +83,7 @@ def test_sincronizar_usa_o_escritorio_de_quem_esta_logado(api):
 def test_sincronizar_de_outro_escritorio_nao_le_o_assunto(api):
     c, conn = api
     # Para a Helena (LINS & MORAES), nenhum assunto é do escritório dela.
-    helena = c.post("/sincronizar", params={"origem": "eml", "pessoa": 3}).json()
+    helena = c.post("/sincronizar?origem=eml", headers=entrar(c, conn, 3)).json()
     assert helena["novas"] == 5
     assert _assuntos_lidos(conn) == 0
 
@@ -91,12 +94,14 @@ def _assuntos_lidos(conn) -> int:
     ).fetchone()[0]
 
 
-def test_sincronizar_pessoa_desconhecida(api):
-    assert api[0].post("/sincronizar", params={"origem": "eml", "pessoa": 99}).status_code == 403
+def test_sincronizar_token_desconhecido(api):
+    ruim = {"Authorization": "Bearer nao-existe"}
+    assert api[0].post("/sincronizar?origem=eml", headers=ruim).status_code == 401
 
 
-def test_sincronizar_exige_pessoa(api):
-    assert api[0].post("/sincronizar", params={"origem": "eml"}).status_code == 422
+def test_sincronizar_exige_login(api):
+    # "pessoa" na query não vale nada sem o token da sessão
+    assert api[0].post("/sincronizar?origem=eml&pessoa=1").status_code == 401
 
 
 def test_sincronizar_pessoa_sem_escritorio(api):
@@ -105,4 +110,4 @@ def test_sincronizar_pessoa_sem_escritorio(api):
         "INSERT INTO pessoas (nome, email, papel) VALUES ('Avulso', 'a@b.example', 'admin')"
     )
     pid = conn.execute("SELECT id FROM pessoas WHERE email = 'a@b.example'").fetchone()[0]
-    assert c.post("/sincronizar", params={"origem": "eml", "pessoa": pid}).status_code == 409
+    assert c.post("/sincronizar?origem=eml", headers=entrar(c, conn, pid)).status_code == 409

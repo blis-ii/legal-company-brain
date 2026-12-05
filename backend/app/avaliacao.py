@@ -5,7 +5,8 @@ Mede duas coisas por pergunta:
 - abstencao_ok: nas perguntas do tipo "abstencao", o sistema se absteve.
 A resposta em texto é conferida a olho; o placar não julga o texto.
 
-Uso: python -m app.avaliacao --url http://localhost:8000 --pessoa 3 --saida placar.md
+Uso: python -m app.avaliacao --url http://localhost:8000 --email helena.lins@linsmoraes.example
+     --saida placar.md   (faz login em POST /sessao e pergunta com o token)
 """
 
 import argparse
@@ -52,12 +53,14 @@ def resumo(linhas: list[dict]) -> tuple[int, int]:
     return sum(validas), len(validas)
 
 
-def rodar(url: str, pessoa: int, saida: Path) -> str:
+def rodar(url: str, email: str, saida: Path) -> str:
     itens = json.loads(GABARITO.read_text(encoding="utf-8"))["perguntas"]
     linhas = []
     with httpx.Client(base_url=url, timeout=120) as c:
+        token = c.post("/sessao", json={"email": email}).raise_for_status().json()["token"]
+        c.headers["Authorization"] = f"Bearer {token}"
         for item in itens:
-            r = c.post("/ask", json={"question": item["pergunta"], "pessoa": pessoa}).json()
+            r = c.post("/ask", json={"question": item["pergunta"]}).json()
             linhas.append(
                 {
                     **item,
@@ -96,7 +99,7 @@ def rodar(url: str, pessoa: int, saida: Path) -> str:
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://localhost:8000")
-    p.add_argument("--pessoa", type=int, default=3)
+    p.add_argument("--email", default="helena.lins@linsmoraes.example")
     p.add_argument("--saida", type=Path, default=Path("placar.md"))
     a = p.parse_args()
-    print("\n".join(rodar(a.url, a.pessoa, a.saida).splitlines()[:5]))
+    print("\n".join(rodar(a.url, a.email, a.saida).splitlines()[:5]))
