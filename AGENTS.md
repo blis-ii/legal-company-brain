@@ -133,3 +133,8 @@ Demo sem Gmail: `POST /sincronizar?origem=eml&pessoa=1`, depois `GET /contexto?c
 - Commits pequenos, mensagens no padrão `tipo(escopo): descrição`.
 - Nada de push, PR ou merge sem o dono pedir. Push direto na `main` nunca: sempre por PR.
 - Prazo do hackathon: até as **18h de 05/12/2026**.
+
+## 9. Bedrock e `/mcp` (branch `feat/cerebro-mcp`)
+
+- `app/agente/llm.py`: `LLMBedrock` (Converse, 1,2 s entre chamadas, erros sobem para o grafo cair no extrativo). `LLM_PROVIDER=bedrock`; o modelo padrão é Claude Sonnet 4.5 porque o `deepseek.v3.2` é **negado** pela política do evento. Trocar o LLM da decisão "DeepSeek" é decisão do dono.
+- `app/mcp_servidor.py` + rota `POST /mcp` no `main.py`: MCP por JSON-RPC sem streaming (passa pelo nginx em `/api/mcp`). Ferramenta única `perguntar`, mesmo pipeline do `/ask`. A pessoa vem do token (`MCP_TOKENS`); sem `MCP_TOKENS` a rota responde 503. Como conectar: `docs/cerebro-mcp.md`.

@@ -114,6 +114,15 @@ Pessoas: Helena Lins (3) e Paulo Moraes (4) veem todas as pastas; Rafa (5), esta
 - Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
 - Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3`. Em `mock`: 19/21 fontes certas e 0/2 abstenções ([`docs/placar-mock.md`](docs/placar-mock.md)). Com DeepSeek: 14/21 fontes certas e 2/2 abstenções; com a busca híbrida (PR #18), 18/21 e 2/2. Quando a busca não acha o trecho, o agente se abstém em vez de inventar.
 
+## Bedrock e o agente como cérebro do Claude Code (MCP)
+
+- `LLM_PROVIDER=bedrock` usa o Bedrock pela API Converse (`BEDROCK_MODEL_ID`, padrão Claude Sonnet 4.5;
+  o `deepseek.v3.2` é negado pela política do evento). Na EC2 as credenciais vêm do perfil da instância.
+- `POST /mcp` expõe o agente como servidor MCP, com a ferramenta `perguntar`. A pessoa vem do token
+  (`MCP_TOKENS="token:id"`), nunca de um argumento. Para conectar:
+  `claude mcp add --transport http spinal http://<host>/api/mcp --header "Authorization: Bearer <token>"`.
+  Detalhes em `docs/cerebro-mcp.md`.
+
 ## Contribuindo
 
 **Não há push direto na `main`.** Toda mudança entra por Pull Request. Depois de clonar, ative os hooks do repositório uma vez:

@@ -11,6 +11,7 @@ dependencies = [
   "langgraph>=0.2",
   "qdrant-client>=1.12",
   "fastembed>=0.5",
+  "boto3>=1.35",
   "tzdata; sys_platform == 'win32'",
 ]
 

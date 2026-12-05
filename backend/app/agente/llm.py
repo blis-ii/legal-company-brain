@@ -1,7 +1,9 @@
-"""LLM do agente: DeepSeek em produção, `mock` para CI e demo offline (nunca chama rede)."""
+"""LLM do agente: Bedrock ou DeepSeek em produção; `mock` para CI e demo offline."""
 
 import os
 import re
+import threading
+import time
 from typing import Any, Protocol
 
 import httpx
@@ -78,6 +80,41 @@ class LLMDeepSeek:
         return r.json()["choices"][0]["message"]["content"]
 
 
+def _cliente_bedrock() -> Any:
+    import boto3
+
+    # Na EC2, as credenciais vêm do perfil da instância (IMDS); nenhuma chave no código.
+    return boto3.client("bedrock-runtime", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+
+
+class LLMBedrock:
+    """Bedrock pela API Converse. Erros sobem: o grafo cai para a resposta extrativa.
+
+    `intervalo` espaça as chamadas (regra do evento: menos de 1 requisição por segundo).
+    """
+
+    def __init__(self, modelo: str, cliente: Any = None, intervalo: float = 1.2):
+        self.modelo = modelo
+        self.cliente = cliente or _cliente_bedrock()
+        self.intervalo = intervalo
+        self._trava = threading.Lock()
+        self._ultima = float("-inf")
+
+    def gerar(self, sistema: str, usuario: str) -> str:
+        with self._trava:
+            espera = self._ultima + self.intervalo - time.monotonic()
+            if espera > 0:
+                time.sleep(espera)
+            self._ultima = time.monotonic()
+        r = self.cliente.converse(
+            modelId=self.modelo,
+            system=[{"text": sistema}],
+            messages=[{"role": "user", "content": [{"text": usuario}]}],
+            inferenceConfig={"temperature": 0, "maxTokens": 2000},
+        )
+        return "".join(p.get("text", "") for p in r["output"]["message"]["content"])
+
+
 def llm_padrao() -> LLM:
     provedor = os.environ.get("LLM_PROVIDER", "mock").lower()
     if provedor == "mock":
@@ -87,4 +124,9 @@ def llm_padrao() -> LLM:
         if not chave:
             raise RuntimeError("LLM_PROVIDER=deepseek precisa de DEEPSEEK_API_KEY no .env")
         return LLMDeepSeek(chave, os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"))
-    raise RuntimeError(f"LLM_PROVIDER={provedor!r} inválido. Use mock ou deepseek.")
+    if provedor == "bedrock":
+        return LLMBedrock(
+            os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-5-20250929-v1:0"),
+            cliente=_cliente_bedrock(),
+        )
+    raise RuntimeError(f"LLM_PROVIDER={provedor!r} inválido. Use mock, deepseek ou bedrock.")

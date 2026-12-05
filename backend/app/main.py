@@ -9,11 +9,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app import db
+from app import db, mcp_servidor
 from app.agente.busca import Buscador, buscador_padrao
 from app.agente.contexto import carregar_grade
 from app.agente.grafo import Source, responder
@@ -204,6 +205,33 @@ def ask(
         raise HTTPException(403, "pessoa desconhecida")
     r = responder(conn, buscador, grade, llm, req.question, req.pessoa, juiz)
     return AskResponse(answer=r.answer, sources=r.sources, abstencao=r.abstencao)
+
+
+@app.post("/mcp")
+def mcp(
+    msg: dict,
+    conn: Annotated[sqlite3.Connection, Depends(get_conn)],
+    buscador: Annotated[Buscador, Depends(get_buscador)],
+    grade: Annotated[dict, Depends(get_grade)],
+    llm: Annotated[LLM, Depends(get_llm)],
+    juiz: Annotated[LLM | None, Depends(get_juiz)],
+    authorization: Annotated[str | None, Header()] = None,
+) -> Response:
+    """O agente como servidor MCP (ver app/mcp_servidor.py). A pessoa vem do token."""
+    if not os.environ.get("MCP_TOKENS"):
+        raise HTTPException(503, "MCP desligado: defina MCP_TOKENS")
+    pessoa = mcp_servidor.pessoa_do_token(authorization)
+    if pessoa is None or db.pastas_da_pessoa(conn, pessoa) is None:
+        raise HTTPException(401, "token inválido", headers={"WWW-Authenticate": "Bearer"})
+    resposta = mcp_servidor.tratar(
+        msg, lambda q: responder(conn, buscador, grade, llm, q, pessoa, juiz)
+    )
+    return Response(status_code=202) if resposta is None else JSONResponse(resposta)
+
+
+@app.get("/mcp")
+def mcp_sem_stream() -> Response:
+    return Response(status_code=405, headers={"Allow": "POST"})
 
 
 # ---------- Etapas 1 e 2: fontes e ingestão ----------
