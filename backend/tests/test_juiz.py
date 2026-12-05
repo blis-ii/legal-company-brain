@@ -140,3 +140,11 @@ class CaiNaCorrecao:
 def test_llm_cai_na_correcao_abstem(conn, grade):
     r = responder(conn, Buscador(), grade, CaiNaCorrecao(), "prazo", _helena(conn))
     assert r.answer == ABSTENCAO
+
+
+def test_juiz_aceita_texto_antes_do_json():
+    class Llm:
+        def gerar(self, sistema, usuario):
+            return 'Analisando o rascunho:\n{"aprovado": true, "motivo": ""}\nFim.'
+
+    assert julgar(Llm(), "x [1]", ["[1] y"]) == (True, "")
