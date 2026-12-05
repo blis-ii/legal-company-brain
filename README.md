@@ -97,6 +97,18 @@ Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://loc
   `claude mcp add --transport http spinal http://<host>/api/mcp --header "Authorization: Bearer <token>"`.
   Detalhes em `docs/cerebro-mcp.md`.
 
+## Deploy na AWS (conta do evento)
+
+Uma EC2 em us-east-1 com Docker Compose: nginx serve o React na porta 80 e repassa `/api/*` ao FastAPI. O código vai para um bucket S3 privado e é construído na própria EC2 (acesso pelo SSM, sem SSH).
+
+```bash
+# credenciais temporárias do Workshop Studio exportadas no terminal (nunca no repositório)
+deploy/aws/infra.sh                                                   # bucket, security group e EC2 (idempotente)
+LIMPAR_BANCO=1 deploy/aws/publicar.sh <ref_backend> <ref_frontend>   # build, .md, ingest-md e sobe
+```
+
+Variáveis da aplicação (`LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID`, `MCP_TOKENS`) ficam em `deploy/aws/.env.aws`, ignorado pelo git. A política do evento nega o `deepseek.v3.2`; usamos `us.anthropic.claude-sonnet-4-5-20250929-v1:0`. Detalhes em [`deploy/aws/README.md`](deploy/aws/README.md).
+
 ## Princípio do projeto
 
 > **Toda resposta cita a fonte.** O desafio do BLIS II é levar o conhecimento jurídico *com a fonte certa* a quem precisa usá-lo. Por isso o endpoint `/ask` já devolve `answer` + `sources[]` desde o primeiro commit.
