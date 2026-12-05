@@ -114,17 +114,51 @@ def _montar(cabecalho: bytes, partes: list[tuple[tuple, bytes]]) -> bytes:
     )
 
 
+def _pastas_disponiveis(cliente) -> list[str]:
+    """Pastas de 'todo o correio' (o Gmail muda o nome conforme o idioma) e depois a INBOX."""
+    pares = [(f[1], f[2]) for f in cliente.list_folders()]
+    achadas = [nome for flags, nome in pares if b"\\All" in flags]
+    comuns = [
+        "[Gmail]/All Mail",
+        "[Gmail]/Todos os e-mails",
+        "[Google Mail]/All Mail",
+        "Todos os e-mails",
+        "INBOX",
+    ]
+    return achadas + [p for p in comuns if p in {n for _, n in pares} and p not in achadas]
+
+
+def _buscar_assunto(cliente, escritorio: str) -> list[int]:
+    """O `&` do nome é escape no IMAP: busca crua falha/quebra o comando.
+
+    Busca-se por uma palavra estável e o filtro fino fica no parse_assunto.
+    """
+    chave = next((p for p in escritorio.split() if "&" not in p and len(p) >= 3), "")
+    return cliente.search(["SUBJECT", chave]) if chave else []
+
+
 def ler_imap(
     host: str,
     usuario: str,
     senha: str,
     escritorio: str,
-    pasta: str = "[Gmail]/All Mail",
+    pasta: str | None = None,
 ) -> Iterator[MensagemBruta]:
+    """`pasta` força uma caixa (ex.: INBOX); por padrão tenta 'todos os e-mails' do servidor."""
     with IMAPClient(host, ssl=True) as cliente:
         cliente.login(usuario, senha)
-        cliente.select_folder(pasta, readonly=True)
-        for uid in cliente.search(["SUBJECT", f"{escritorio} -"]):
+        candidatas = [pasta] if pasta else _pastas_disponiveis(cliente)
+        selecionada = False
+        for nome in candidatas:
+            try:
+                cliente.select_folder(nome, readonly=True)
+                selecionada = True
+                break
+            except Exception:
+                continue
+        if not selecionada:
+            raise RuntimeError(f"nenhuma pasta de correio encontrada: {candidatas}")
+        for uid in _buscar_assunto(cliente, escritorio):
             bs = cliente.fetch([uid], ["BODYSTRUCTURE"])[uid][b"BODYSTRUCTURE"]
             numeros = partes_texto(bs)
             itens = ["BODY.PEEK[HEADER]"] + [f"BODY.PEEK[{n}]" for n in numeros]
