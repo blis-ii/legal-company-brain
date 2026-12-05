@@ -79,6 +79,15 @@ O Qdrant em arquivo (`.data/qdrant`) aceita um processo por vez: para reindexar,
 Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
 Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --pessoa 3` (resultado em mock: `docs/placar-mock.md`).
 
+## Bedrock e o agente como cérebro do Claude Code (MCP)
+
+- `LLM_PROVIDER=bedrock` usa o Bedrock pela API Converse (`BEDROCK_MODEL_ID`, padrão Claude Sonnet 4.5;
+  o `deepseek.v3.2` é negado pela política do evento). Na EC2 as credenciais vêm do perfil da instância.
+- `POST /mcp` expõe o agente como servidor MCP, com a ferramenta `perguntar`. A pessoa vem do token
+  (`MCP_TOKENS="token:id"`), nunca de um argumento. Para conectar:
+  `claude mcp add --transport http spinal http://<host>/api/mcp --header "Authorization: Bearer <token>"`.
+  Detalhes em `docs/cerebro-mcp.md`.
+
 ## Princípio do projeto
 
 > **Toda resposta cita a fonte.** O desafio do BLIS II é levar o conhecimento jurídico *com a fonte certa* a quem precisa usá-lo. Por isso o endpoint `/ask` já devolve `answer` + `sources[]` desde o primeiro commit.
