@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
+from app.agente.llm import LLMMock
 from app.db import carregar_seed, conectar
 from app.main import app
 
@@ -12,14 +13,6 @@ client = TestClient(app)
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
-
-
-def test_ask_always_cites_sources():
-    r = client.post("/ask", json={"question": "Posso rescindir o contrato?"})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["answer"]
-    assert len(body["sources"]) >= 1, "toda resposta precisa citar ao menos uma fonte"
 
 
 # ---------- Etapas 1 e 2 ----------
@@ -163,3 +156,69 @@ def test_roteiro_demo(api, tmp_path):
     assert chegar("04_fora_do_padrao.eml")["sem_vinculo"] == 1
     fila = c.get("/revisao", params={"pessoa": ana}).json()
     assert [f["assunto"] for f in fila] == ["SILVA ADVOGADOS - Decisão prazo - Carlos Pereira"]
+
+
+# ---------- Etapas 4 e 5: /ask ----------
+
+
+class _BuscadorFixo:
+    def buscar(self, pergunta, pastas, limite=8):
+        from app.agente.busca import Trecho
+
+        trechos = [
+            Trecho(
+                "C4",
+                "contrato",
+                "ALFA",
+                "C4 · DataGuard (TI)",
+                "cl. 8.3",
+                "",
+                "",
+                "8.3 Comunicar incidente em até 10 dias úteis.",
+                0.9,
+                False,
+                "C4",
+            ),
+            Trecho(
+                "email_04_E4",
+                "email",
+                "BETA",
+                "E-mail Beta",
+                "e-mail",
+                "",
+                "",
+                "Teto de 3 meses para a Beta.",
+                0.8,
+            ),
+        ]
+        return [t for t in trechos if t.pasta in pastas]
+
+
+@pytest.fixture
+def ask_api(api):
+    c, conn = api
+    main.app.dependency_overrides[main.get_buscador] = lambda: _BuscadorFixo()
+    main.app.dependency_overrides[main.get_llm] = lambda: LLMMock()
+    return c, conn
+
+
+def test_ask_responde_com_fontes(ask_api):
+    c, conn = ask_api
+    r = c.post(
+        "/ask", json={"question": "prazo de incidente DataGuard", "pessoa": _pessoa(conn, "Rafa")}
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["abstencao"] is False
+    assert len(body["sources"]) >= 1, "toda resposta precisa citar ao menos uma fonte"
+    assert all("Beta" not in s["title"] for s in body["sources"])
+
+
+def test_ask_pessoa_inexistente_403(ask_api):
+    c, _ = ask_api
+    assert c.post("/ask", json={"question": "x", "pessoa": 999}).status_code == 403
+
+
+def test_ask_sem_pessoa_422(ask_api):
+    c, _ = ask_api
+    assert c.post("/ask", json={"question": "x"}).status_code == 422

@@ -5,6 +5,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import asynccontextmanager, suppress
 from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -13,6 +14,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app import db
+from app.agente.busca import Buscador, buscador_padrao
+from app.agente.contexto import carregar_grade
+from app.agente.grafo import Source, responder
+from app.agente.llm import LLM, llm_padrao
 from app.ingestao.leitor_eml import ler_pasta_eml
 from app.ingestao.modelos import VinculoNovo
 from app.ingestao.pipeline import Resumo, ingerir
@@ -93,21 +98,15 @@ app = FastAPI(title="BLIS II API", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
-class Source(BaseModel):
-    """De onde veio a informação: o coração do desafio BLIS II."""
-
-    title: str
-    location: str  # ex.: "Modelo de contrato v3, cláusula 7.2" ou URL
-    excerpt: str
-
-
 class AskRequest(BaseModel):
     question: str
+    pessoa: int
 
 
 class AskResponse(BaseModel):
     answer: str
     sources: list[Source]
+    abstencao: bool = False
 
 
 @app.get("/health")
@@ -115,21 +114,38 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/ask", response_model=AskResponse)
-def ask(req: AskRequest) -> AskResponse:
-    # TODO: trocar pelo pipeline real (recuperação + LLM). Toda resposta deve citar fontes.
-    return AskResponse(
-        answer=f"Resposta de exemplo para: {req.question}",
-        sources=[
-            Source(
-                title="Código Civil, art. 421",
-                location="https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
-                excerpt=(
-                    "A liberdade contratual será exercida nos limites da função social do contrato."
-                ),
-            )
-        ],
+# ---------- Etapas 4 e 5: motor de contexto e agente ----------
+
+
+@lru_cache
+def get_buscador() -> Buscador:
+    return buscador_padrao()
+
+
+@lru_cache
+def get_grade() -> dict:
+    return carregar_grade(
+        Path(os.environ.get("GRADE_PATH", RAIZ / "data" / "spinal" / "grade.json"))
     )
+
+
+@lru_cache
+def get_llm() -> LLM:
+    return llm_padrao()
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask(
+    req: AskRequest,
+    conn: Annotated[sqlite3.Connection, Depends(get_conn)],
+    buscador: Annotated[Buscador, Depends(get_buscador)],
+    grade: Annotated[dict, Depends(get_grade)],
+    llm: Annotated[LLM, Depends(get_llm)],
+) -> AskResponse:
+    if db.pastas_da_pessoa(conn, req.pessoa) is None:
+        raise HTTPException(403, "pessoa desconhecida")
+    r = responder(conn, buscador, grade, llm, req.question, req.pessoa)
+    return AskResponse(answer=r.answer, sources=r.sources, abstencao=r.abstencao)
 
 
 # ---------- Etapas 1 e 2: fontes e ingestão ----------
