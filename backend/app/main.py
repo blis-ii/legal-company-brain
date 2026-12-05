@@ -17,7 +17,7 @@ from app import db
 from app.agente.busca import Buscador, buscador_padrao
 from app.agente.contexto import carregar_grade
 from app.agente.grafo import Source, responder
-from app.agente.llm import LLM, llm_padrao
+from app.agente.llm import LLM, LLMMock, llm_padrao
 from app.ingestao.leitor_eml import ler_pasta_eml
 from app.ingestao.modelos import VinculoNovo
 from app.ingestao.pipeline import Resumo, ingerir
@@ -134,6 +134,11 @@ def get_llm() -> LLM:
     return llm_padrao()
 
 
+def get_juiz(llm: Annotated[LLM, Depends(get_llm)]) -> LLM | None:
+    """O juiz de saída usa o mesmo LLM; no modo mock não há juiz."""
+    return None if isinstance(llm, LLMMock) else llm
+
+
 @app.post("/ask", response_model=AskResponse)
 def ask(
     req: AskRequest,
@@ -141,10 +146,11 @@ def ask(
     buscador: Annotated[Buscador, Depends(get_buscador)],
     grade: Annotated[dict, Depends(get_grade)],
     llm: Annotated[LLM, Depends(get_llm)],
+    juiz: Annotated[LLM | None, Depends(get_juiz)],
 ) -> AskResponse:
     if db.pastas_da_pessoa(conn, req.pessoa) is None:
         raise HTTPException(403, "pessoa desconhecida")
-    r = responder(conn, buscador, grade, llm, req.question, req.pessoa)
+    r = responder(conn, buscador, grade, llm, req.question, req.pessoa, juiz)
     return AskResponse(answer=r.answer, sources=r.sources, abstencao=r.abstencao)
 
 

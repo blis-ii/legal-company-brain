@@ -222,3 +222,10 @@ def test_ask_pessoa_inexistente_403(ask_api):
 def test_ask_sem_pessoa_422(ask_api):
     c, _ = ask_api
     assert c.post("/ask", json={"question": "x"}).status_code == 422
+
+
+def test_juiz_so_com_llm_real(monkeypatch):
+    main.get_llm.cache_clear()
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    assert main.get_juiz(main.get_llm()) is None
+    main.get_llm.cache_clear()

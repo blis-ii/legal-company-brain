@@ -139,3 +139,20 @@ def test_fatos_entram_numerados_depois(conn, grade):
     llm = LLMFixo("Dez dias [1].")
     responder(conn, Buscador(C4, P4), grade, llm, "prazo", _helena(conn))
     assert 'tipo="regra"' in llm.usuario[llm.usuario.index('<fonte n="3"') :]
+
+
+def test_mock_pula_cabecalho_do_email(conn, grade):
+    email = Trecho(
+        "email_03_E3",
+        "email",
+        "ALFA",
+        "E-mail de Paulo",
+        "e-mail",
+        "2023-11-09",
+        "Paulo",
+        "De: Paulo <p@x.example>\nPara: equipe@x.example\nData: 09/11/2023\nAssunto: juros\n\n"
+        "Autorizo aceitar até 2% ao mês com eles.",
+        0.9,
+    )
+    r = responder(conn, Buscador(email), grade, LLMMock(), "juros Embalix", _helena(conn))
+    assert r.answer.startswith("Autorizo aceitar até 2% ao mês")

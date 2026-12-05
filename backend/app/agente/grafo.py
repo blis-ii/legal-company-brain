@@ -18,7 +18,8 @@ from pydantic import BaseModel
 from app.agente.busca import Buscador
 from app.agente.contexto import Contexto, montar_contexto
 from app.agente.guardrails import sanitize_output, validate_input
-from app.agente.llm import ABSTENCAO, LLM
+from app.agente.juiz import julgar
+from app.agente.llm import ABSTENCAO, LLM, LLMMock
 
 log = logging.getLogger("blis.agente")
 
@@ -67,6 +68,9 @@ class Estado(TypedDict, total=False):
     resposta: str
     citadas: list[int]
     reprovada: bool
+    motivo: str
+    tentativas: int
+    extrativa: bool
     resultado: Resultado
 
 
@@ -112,6 +116,13 @@ def montar_prompt(pergunta: str, fontes: list[dict[str, Any]]) -> str:
     return "Fontes:\n" + "\n".join(blocos) + f"\n\nPergunta: {pergunta}"
 
 
+def _fontes_para_juiz(fontes: list[dict[str, Any]]) -> list[str]:
+    return [
+        f"[{n}] ({f['tipo']}) {f['titulo']}, {f['local']}: {f['texto']}"
+        for n, f in enumerate(fontes, start=1)
+    ]
+
+
 def citacoes(resposta: str) -> list[int]:
     return sorted({int(n) for n in re.findall(r"\[(\d+)\]", resposta)})
 
@@ -121,7 +132,9 @@ def citacoes_validas(resposta: str, total: int) -> bool:
     return bool(nums) and all(1 <= n <= total for n in nums)
 
 
-def construir(conn: sqlite3.Connection, buscador: Buscador, grade: dict, llm: LLM):
+def construir(
+    conn: sqlite3.Connection, buscador: Buscador, grade: dict, llm: LLM, juiz: LLM | None = None
+):
     def guardrail_entrada(e: Estado) -> Estado:
         decisao = validate_input(e["pergunta"])
         if not decisao.allowed:
@@ -142,13 +155,47 @@ def construir(conn: sqlite3.Connection, buscador: Buscador, grade: dict, llm: LL
     def responder(e: Estado) -> Estado:
         if not any(f["tipo"] != "regra" for f in e["fontes"]):
             return {"resposta": ABSTENCAO}
-        return {"resposta": llm.gerar(PROMPT_SISTEMA, montar_prompt(e["pergunta"], e["fontes"]))}
+        prompt = montar_prompt(e["pergunta"], e["fontes"])
+        try:
+            return {"resposta": llm.gerar(PROMPT_SISTEMA, prompt)}
+        except Exception:  # LLM fora: plano B extrativo, ainda citando a fonte.
+            log.exception("falha no LLM; usando resposta extrativa")
+            return {"resposta": LLMMock().gerar(PROMPT_SISTEMA, prompt), "extrativa": True}
 
     def juiz_saida(e: Estado) -> Estado:
         resposta = e["resposta"].strip()
         if ABSTENCAO in resposta and not citacoes(resposta):
             return {"reprovada": False, "resposta": ABSTENCAO}
-        return {"reprovada": not citacoes_validas(resposta, len(e["fontes"]))}
+        if not citacoes_validas(resposta, len(e["fontes"])):
+            return {"reprovada": True, "motivo": "citação [n] ausente ou inexistente"}
+        if juiz is None or e.get("extrativa"):
+            return {"reprovada": False}
+        try:
+            aprovado, motivo = julgar(juiz, resposta, _fontes_para_juiz(e["fontes"]))
+        except Exception:
+            log.exception("falha no juiz de saída; reprovando")
+            aprovado, motivo = False, "juiz indisponível"
+        return {"reprovada": not aprovado, "motivo": motivo}
+
+    def correcao(e: Estado) -> Estado:
+        pedido = (
+            montar_prompt(e["pergunta"], e["fontes"])
+            + f"\n\nSua resposta anterior foi reprovada ({e.get('motivo', '')}):\n"
+            + e["resposta"]
+            + "\nReescreva usando só as fontes e citando [n], ou responda exatamente: "
+            + ABSTENCAO
+        )
+        tentativas = e.get("tentativas", 0) + 1
+        try:
+            return {"resposta": llm.gerar(PROMPT_SISTEMA, pedido), "tentativas": tentativas}
+        except Exception:  # sem correção possível, a resposta reprovada vira abstenção
+            log.exception("falha no LLM durante a correção")
+            return {"tentativas": tentativas}
+
+    def depois_do_juiz(e: Estado) -> str:
+        if e.get("reprovada") and e.get("tentativas", 0) < 1:
+            return "correcao"
+        return "guardrail_saida"
 
     def guardrail_saida(e: Estado) -> Estado:
         resposta = e["resposta"]
@@ -170,6 +217,7 @@ def construir(conn: sqlite3.Connection, buscador: Buscador, grade: dict, llm: LL
         ("contexto", contexto),
         ("responder", responder),
         ("juiz_saida", juiz_saida),
+        ("correcao", correcao),
         ("guardrail_saida", guardrail_saida),
     ):
         g.add_node(nome, fn)
@@ -177,7 +225,8 @@ def construir(conn: sqlite3.Connection, buscador: Buscador, grade: dict, llm: LL
     g.add_conditional_edges("guardrail_entrada", lambda e: END if e["bloqueado"] else "contexto")
     g.add_edge("contexto", "responder")
     g.add_edge("responder", "juiz_saida")
-    g.add_edge("juiz_saida", "guardrail_saida")
+    g.add_conditional_edges("juiz_saida", depois_do_juiz)
+    g.add_edge("correcao", "juiz_saida")
     g.add_edge("guardrail_saida", END)
     return g.compile()
 
@@ -189,8 +238,7 @@ def responder(
     llm: LLM,
     pergunta: str,
     pessoa_id: int,
+    juiz: LLM | None = None,
 ) -> Resultado:
-    final = construir(conn, buscador, grade, llm).invoke(
-        {"pergunta": pergunta, "pessoa_id": pessoa_id}
-    )
-    return final["resultado"]
+    grafo = construir(conn, buscador, grade, llm, juiz)
+    return grafo.invoke({"pergunta": pergunta, "pessoa_id": pessoa_id})["resultado"]
