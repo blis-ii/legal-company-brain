@@ -39,7 +39,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 |---|---|
 | 1. Fontes (Gmail via IMAP, `.eml` de backup) | ✅ pronta em `feat/ingestao` (IMAP testado com mock; falta testar com uma conta Gmail real) |
 | 2. Ingestão e normalização | ✅ pronta em `feat/ingestao` |
-| 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/busca-por-pasta`) indexa |
+| 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/context-engine`, PR #15) indexa |
 | 4. Motor de contexto | ✅ `app/agente/contexto.py`: busca por pasta, conferência dupla no nosso banco, fatos de vigência de `grade.json` |
 | 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock` testado; **DeepSeek ainda não testado com chave real** |
 | 6. Interface e auditoria | ⬜ não começou. **O `/ask` agora exige `pessoa`**: o frontend precisa mandar `{question, pessoa}` |
@@ -94,7 +94,7 @@ Specs e planos já executados: `docs/superpowers/specs/2026-12-05-fontes-e-inges
 | 05/12 | Vigência vem da **regra** (`grade.json`), nunca do LLM. Pastas: `ALFA`, `BETA`, `GAMA` (por cliente) e `ESCRITORIO` (playbook e normas). |
 
 ### Pendente de decisão
-- Push/PR da `feat/ingestao` e da `feat/busca-por-pasta` do colega (só com o dono).
+- Resolvido: `feat/ingestao` entrou na `main` (PR #14) e a busca por pasta do colega entrou na `feat/context-engine` dele (PR #15).
 - Usar o DeepSeek pela API própria ou pelo Bedrock do evento (`deepseek.v3.2`; ainda não implementado).
 
 ## 6. O que aproveitar do `ia-eko` (caminho A)

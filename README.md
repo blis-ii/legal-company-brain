@@ -62,7 +62,7 @@ Guardrails: a caixa é aberta em somente leitura, só e-mails com assunto `ESCRI
 
 ## Demo: etapas 3 a 5 (conhecimento, contexto e agente)
 
-Base: o pacote Spinal (fictício) em `data/spinal/`. Precisa do repositório do colega em `../context-engine` (branch `feat/busca-por-pasta`).
+Base: o pacote Spinal (fictício) em `data/spinal/`. Precisa do repositório do colega em `../context-engine` (branch `feat/context-engine`).
 
 ```bash
 python -m venv backend/.venv && backend/.venv/Scripts/pip install -e "backend[dev]" -r ../context-engine/engine/requirements.txt

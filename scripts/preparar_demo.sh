@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepara a demo das etapas 3 a 5: exporta os .md, indexa no Qdrant local (em arquivo) e sobe a API.
 # Requisitos: backend/.venv com `pip install -e "backend[dev]"` e o repo do colega em ../context-engine
-# (branch feat/busca-por-pasta) com `pip install -r engine/requirements.txt` no mesmo venv.
+# (branch feat/context-engine) com `pip install -r engine/requirements.txt` no mesmo venv.
 # Sem internet: LCB_EMBEDDER=hashing (busca por palavras, não baixa modelo).
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
