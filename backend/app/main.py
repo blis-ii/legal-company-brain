@@ -1,8 +1,95 @@
-from fastapi import FastAPI
+import asyncio
+import logging
+import os
+import sqlite3
+from collections.abc import Iterator
+from contextlib import asynccontextmanager, suppress
+from dataclasses import asdict
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-app = FastAPI(title="BLIS II API")
+from app import db
+from app.ingestao.leitor_eml import ler_pasta_eml
+from app.ingestao.modelos import VinculoNovo
+from app.ingestao.pipeline import Resumo, ingerir
+
+log = logging.getLogger("blis")
+
+RAIZ = Path(__file__).resolve().parents[2]
+SEED = RAIZ / "data" / "seed.json"
+
+
+def _escritorio() -> str:
+    return os.environ.get("ESCRITORIO_NOME", "SILVA ADVOGADOS")
+
+
+def abrir_banco() -> sqlite3.Connection:
+    conn = db.conectar(os.environ.get("DB_PATH", "blis.db"))
+    vazio = conn.execute("SELECT COUNT(*) FROM pessoas").fetchone()[0] == 0
+    if vazio and SEED.exists():
+        db.carregar_seed(conn, SEED)
+    return conn
+
+
+def get_conn() -> Iterator[sqlite3.Connection]:
+    conn = abrir_banco()
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def get_pasta_emails() -> Path:
+    return Path(os.environ.get("EMAILS_DIR", RAIZ / "data" / "emails"))
+
+
+def sincronizar_imap(conn: sqlite3.Connection) -> Resumo:
+    from app.ingestao.leitor_imap import ler_imap
+
+    faltando = [v for v in ("IMAP_HOST", "IMAP_USER", "IMAP_PASSWORD") if not os.environ.get(v)]
+    if faltando:
+        raise HTTPException(503, f"IMAP não configurado: defina {', '.join(faltando)} no .env")
+    msgs = ler_imap(
+        os.environ["IMAP_HOST"],
+        os.environ["IMAP_USER"],
+        os.environ["IMAP_PASSWORD"],
+        _escritorio(),
+    )
+    return ingerir(conn, msgs, _escritorio())
+
+
+async def _polling(segundos: float) -> None:
+    def rodada() -> None:
+        conn = abrir_banco()
+        try:
+            log.info("polling IMAP: %s", sincronizar_imap(conn))
+        finally:
+            conn.close()
+
+    while True:
+        try:
+            await asyncio.to_thread(rodada)
+        except Exception:  # o polling não pode derrubar a API
+            log.exception("falha no polling IMAP")
+        await asyncio.sleep(segundos)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    segundos = os.environ.get("IMAP_POLL_SEGUNDOS")
+    tarefa = asyncio.create_task(_polling(float(segundos))) if segundos else None
+    yield
+    if tarefa:
+        tarefa.cancel()
+        with suppress(asyncio.CancelledError):
+            await tarefa
+
+
+app = FastAPI(title="BLIS II API", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -43,3 +130,73 @@ def ask(req: AskRequest) -> AskResponse:
             )
         ],
     )
+
+
+# ---------- Etapas 1 e 2: fontes e ingestão ----------
+
+Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
+PastaEmails = Annotated[Path, Depends(get_pasta_emails)]
+
+
+@app.post("/sincronizar")
+def sincronizar(
+    conn: Conn,
+    pasta: PastaEmails,
+    origem: Literal["imap", "eml"] = "eml",
+) -> dict[str, int]:
+    if origem == "imap":
+        try:
+            resumo = sincronizar_imap(conn)
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(502, f"falha ao ler o IMAP: {type(e).__name__}") from e
+    else:
+        resumo = ingerir(conn, ler_pasta_eml(pasta), _escritorio())
+    return asdict(resumo)
+
+
+@app.get("/contexto")
+def get_contexto(contrato: str, pessoa: int, conn: Conn) -> dict:
+    try:
+        return db.contexto(conn, contrato, pessoa)
+    except LookupError as e:
+        raise HTTPException(404, "contrato não encontrado") from e
+    except PermissionError as e:
+        raise HTTPException(403, "sem acesso a este contrato") from e
+
+
+@app.get("/revisao")
+def get_revisao(pessoa: int, conn: Conn) -> list[dict]:
+    try:
+        return db.fila_revisao(conn, pessoa)
+    except PermissionError as e:
+        raise HTTPException(403, "a fila de revisão é só para quem vê todas as pastas") from e
+
+
+class Confirmacao(BaseModel):
+    pessoa: int
+    contrato: str | None = None
+    versao: int | None = None
+
+
+@app.post("/vinculos/{vinculo_id}/confirmar", status_code=201)
+def confirmar_vinculo(vinculo_id: int, corpo: Confirmacao, conn: Conn) -> dict:
+    """Cria um vínculo novo (manual, confirmado) na mesma mensagem. Nada é sobrescrito."""
+    atual = conn.execute("SELECT * FROM vinculos WHERE id = ?", (vinculo_id,)).fetchone()
+    if atual is None:
+        raise HTTPException(404, "vínculo não encontrado")
+    contrato_id = atual["contrato_id"]
+    if corpo.contrato:
+        c = db.contrato_por_codigo(conn, corpo.contrato)
+        if c is None:
+            raise HTTPException(404, "contrato não encontrado")
+        contrato_id = c["id"]
+    versao = corpo.versao or atual["versao_citada"]
+    if contrato_id is None or versao is None or versao < 1:
+        raise HTTPException(422, "informe contrato e versão para confirmar")
+    if not db.pode_ver_contrato(conn, corpo.pessoa, contrato_id):
+        raise HTTPException(403, "sem acesso a este contrato")
+    novo = VinculoNovo(contrato_id, versao, "manual", 1.0, atual["trecho"], "confirmado")
+    novo_id = db.salvar_vinculo(conn, atual["mensagem_id"], novo, confirmado_por=corpo.pessoa)
+    return db.vinculo_por_id(conn, novo_id)

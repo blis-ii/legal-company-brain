@@ -195,6 +195,10 @@ def vinculo_vigente_da_thread(conn: sqlite3.Connection, thread_id: str) -> sqlit
     ).fetchone()
 
 
+def vinculo_por_id(conn: sqlite3.Connection, vinculo_id: int) -> dict | None:
+    return _vinculo_dict(conn.execute(_VINCULO + " WHERE v.id = ?", (vinculo_id,)).fetchone())
+
+
 def _vinculo_atual(conn: sqlite3.Connection, mensagem_id: int) -> sqlite3.Row | None:
     return conn.execute(
         _VINCULO + " WHERE v.mensagem_id = ? ORDER BY v.id DESC LIMIT 1", (mensagem_id,)

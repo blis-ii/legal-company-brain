@@ -13,3 +13,5 @@ out/
 .DS_Store
 # dados jurídicos reais nunca entram no repo
 data/private/
+# banco local da demo
+*.db
