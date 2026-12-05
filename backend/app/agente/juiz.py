@@ -3,9 +3,12 @@
 """Juiz de saída: confere a resposta contra as fontes que o agente realmente recebeu."""
 
 import json
+import logging
 import re
 
 from app.agente.llm import LLM
+
+log = logging.getLogger(__name__)
 
 JUIZ_SAIDA_PROMPT = """### PAPEL
 Você é o último filtro antes de a resposta chegar a um advogado. Confira o RASCUNHO contra as
@@ -29,12 +32,16 @@ Retorne somente JSON válido:
 def julgar(llm: LLM, resposta: str, fontes: list[str]) -> tuple[bool, str]:
     usuario = "FONTES:\n" + "\n".join(fontes) + f"\n\nRASCUNHO:\n{resposta}"
     bruto = llm.gerar(JUIZ_SAIDA_PROMPT, usuario).strip()
-    bruto = re.sub(r"^```(?:json)?\s*|\s*```$", "", bruto)
+    achado = re.search(r"\{.*\}", bruto, re.S)  # o modelo às vezes escreve antes/depois do JSON
     try:
-        dados = json.loads(bruto)
+        dados = json.loads(achado.group(0) if achado else bruto)
         aprovado = dados["aprovado"]
     except (ValueError, KeyError, TypeError):
+        log.warning("juiz sem JSON válido: %r", bruto[:200])
         return False, "o juiz não devolveu JSON válido"
     if aprovado is True:
+        log.info("juiz aprovou")
         return True, ""
-    return False, str(dados.get("motivo") or "reprovado pelo juiz")
+    motivo = str(dados.get("motivo") or "reprovado pelo juiz")
+    log.info("juiz reprovou: %s", motivo)
+    return False, motivo

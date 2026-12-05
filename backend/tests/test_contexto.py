@@ -165,3 +165,52 @@ def test_contrato_nomeado_de_outra_pasta_nao_vaza(conn, grade):
     }
     ctx = montar_contexto(conn, Falso(), grade, "incidente da Fornecedora X", pid)
     assert all("C9" not in f.titulo for f in ctx.fatos)
+
+
+def _tx(doc_id, contrato, local, texto, score):
+    return Trecho(
+        doc_id, "contrato", "ALFA", f"{doc_id} título", local, "", "", texto, score, False, contrato
+    )
+
+
+def test_busca_reordena_por_palavras_e_contrato_citado(conn, grade):
+    ruido = [
+        _tx("C3", "C3", f"cl. 1.{i}", "Disposições gerais do contrato.", 0.9) for i in range(12)
+    ]
+    certo = _tx("C5", "C5", "cl. 5.1", "Correção monetária pelo índice IPCA.", 0.3)
+    b = Falso(*ruido, certo)
+    ctx = montar_contexto(
+        conn,
+        b,
+        grade,
+        "Qual índice de correção o contrato da Grão Bom usa?",
+        _pessoa(conn, "Helena Lins"),
+    )
+    assert ctx.trechos[0] == certo
+    assert len(ctx.trechos) <= 8
+
+
+def test_busca_pede_mais_candidatos(conn, grade):
+    class Conta(Falso):
+        def buscar(self, pergunta, pastas, limite=8):
+            self.limite = limite
+            return []
+
+    b = Conta()
+    montar_contexto(conn, b, grade, "x", _pessoa(conn, "Rafa"))
+    assert b.limite > 8
+
+
+def test_pergunta_de_excecao_puxa_os_emails(conn, grade):
+    ruido = [_tx("C3", "C3", f"cl. 1.{i}", "Vencimento das faturas.", 0.5) for i in range(10)]
+    email = Trecho(
+        "email_01_E1", "email", "ALFA", "E-mail", "e-mail", "", "", "Aprovo por 12 meses.", 0.3
+    )
+    ctx = montar_contexto(
+        conn,
+        Falso(*ruido, email),
+        grade,
+        "Qual exceção vence nos próximos 60 dias?",
+        _pessoa(conn, "Helena Lins"),
+    )
+    assert email in ctx.trechos

@@ -231,3 +231,19 @@ def test_clausula_inexistente_vira_abstencao(conn, grade):
     )
     assert r.abstencao
     assert r.answer == ABSTENCAO
+
+
+def test_citacoes_renumeradas_conforme_sources(conn, grade):
+    class Llm:
+        def gerar(self, sistema, usuario):
+            n = usuario.count("<fonte ")  # cita a primeira e a última fonte
+            return f"Prazo de 10 dias úteis [1]; sem exceção vigente [{n}]."
+
+    class B:
+        def buscar(self, pergunta, pastas, limite=8):
+            return [C4, P4]
+
+    r = responder(conn, B(), grade, Llm(), "prazo de incidente da DataGuard", _helena(conn))
+    assert len(r.sources) == 2
+    assert sorted(re.findall(r"\[(\d+)\]", r.answer)) == ["1", "2"]
+    assert r.sources[0].id == "C4"
