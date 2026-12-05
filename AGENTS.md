@@ -6,7 +6,7 @@
 
 ## 1. O projeto em uma frase
 
-**Legal Company Brain** (hackathon BLIS II): lê os e-mails de decisão de um escritório de advocacia, liga cada um ao cliente, contrato e versão certos, e deixa uma IA responder perguntas **sempre citando a fonte**, respeitando quem pode ver cada pasta.
+**Spinal** (antes "Legal Company Brain"; hackathon BLIS II): lê os e-mails de decisão de um escritório de advocacia, liga cada um ao cliente, contrato e versão certos, e deixa uma IA responder perguntas **sempre citando a fonte**, respeitando quem pode ver cada pasta.
 
 ## 2. A essência (não negociável)
 
@@ -50,7 +50,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 
 ```
 backend/app/
-  main.py               API: /health, /ask {question, pessoa}, /sincronizar, /contexto, /revisao, /vinculos/{id}/confirmar
+  main.py               API: /health, /sistema, /sessao {email}, /ask {question, pessoa}, /sincronizar?pessoa=, /contexto, /revisao, /vinculos/{id}/confirmar
   db.py, schema.sql     banco SQLite, seed, consultas com acesso por pasta
   ingestao/
     assunto.py          lê o assunto "ESCRITÓRIO - TEMA - CLIENTE" (ignora Re:/Fwd:/ENC:)
@@ -92,6 +92,7 @@ Specs e planos já executados: `docs/superpowers/specs/2026-12-05-fontes-e-inges
 | 05/12 | Banco para escritórios maiores: **PostgreSQL (Neon)**, schema `fontes.*` que o colega já portou. A demo segue no SQLite. |
 | 05/12 | Perguntas da demo = as 25 de `data/spinal/gabarito_perguntas.json` (roteiro ao vivo de 6 no spec, §2); o placar entra no pitch. |
 | 05/12 | Vigência vem da **regra** (`grade.json`), nunca do LLM. Pastas: `ALFA`, `BETA`, `GAMA` (por cliente) e `ESCRITORIO` (playbook e normas). |
+| 05/12 | O projeto se chama **Spinal**. O nome do sistema (`configuracao.sistema_nome`) e o do escritório (`escritorios`, pelo domínio do e-mail no `POST /sessao`) vêm do **banco a cada requisição**: nada de `.env` nem de reiniciar a API. O login identifica; o acesso continua só por pasta. |
 
 ### Pendente de decisão
 - Resolvido: `feat/ingestao` entrou na `main` (PR #14) e a busca por pasta do colega entrou na `feat/context-engine` dele (PR #15).
@@ -118,7 +119,7 @@ ruff check . && ruff format --check . && pytest -q      # o mesmo que o CI roda
 uvicorn app.main:app --reload                           # http://localhost:8000/docs
 ```
 
-Demo sem Gmail: `POST /sincronizar?origem=eml`, depois `GET /contexto?contrato=CTR-0042&pessoa=1` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051&pessoa=2` (Lucas, 403). Roteiro completo no `README.md`.
+Demo sem Gmail: `POST /sincronizar?origem=eml&pessoa=1`, depois `GET /contexto?contrato=CTR-0042&pessoa=1` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051&pessoa=2` (Lucas, 403). Roteiro completo no `README.md`.
 
 ## 8. Regras de trabalho
 

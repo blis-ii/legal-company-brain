@@ -5,7 +5,7 @@
 Os mesmos e-mails existem prontos em `data/emails/*.eml` (gerados por `data/emails/gerar.py`), para testar sem Gmail.
 
 Para testar com o Gmail, envie para a conta de teste do hackathon, **nesta ordem**. O assunto precisa seguir o padrão
-`ESCRITÓRIO - CONTRATO/DECISÃO - NOME DO CLIENTE`, com o escritório igual ao `ESCRITORIO_NOME` do `.env` (aqui: `SILVA ADVOGADOS`).
+`ESCRITÓRIO - CONTRATO/DECISÃO - NOME DO CLIENTE`, com o escritório igual ao da pessoa que sincroniza (tabela `escritorios` do banco; para a Dra. Ana, `SILVA ADVOGADOS`).
 
 Não anexe nada nos e-mails 1 e 2: o sistema **nunca lê anexos**, só o texto do corpo.
 

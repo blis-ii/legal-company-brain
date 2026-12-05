@@ -1,8 +1,6 @@
-# BLIS II: Template de projeto
+# Spinal
 
-Template para os projetos do hackathon **BLIS II**: engenharia de contexto para o Direito brasileiro.
-
-Clique em **Use this template** para criar o repositório do seu time.
+A espinha dorsal do conhecimento do escritório, feita no hackathon **BLIS II**: engenharia de contexto para o Direito brasileiro.
 
 ## Stack
 
@@ -42,13 +40,14 @@ O backend lê os e-mails do escritório, liga cada um a cliente, contrato e vers
 cd backend
 uvicorn app.main:app --reload
 # em outro terminal (ou pelo http://localhost:8000/docs):
-curl -X POST "http://localhost:8000/sincronizar?origem=eml"
+curl -X POST "http://localhost:8000/sessao" -H "Content-Type: application/json" -d '{"email":"ana@silva-adv.example"}'   # quem é, escritório e pastas
+curl -X POST "http://localhost:8000/sincronizar?origem=eml&pessoa=1"   # usa o escritório da Dra. Ana
 curl "http://localhost:8000/contexto?contrato=CTR-0042&pessoa=1"   # Dra. Ana: vê tudo
 curl "http://localhost:8000/contexto?contrato=CTR-0051&pessoa=2"   # Lucas: 403, sem acesso
 curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou sem vínculo
 ```
 
-**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap`.
+**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap&pessoa=1`. O escritório que filtra o assunto vem do banco, pela pessoa.
 
 | Rodada | E-mail | Esperado |
 |---|---|---|
