@@ -16,6 +16,7 @@ services:
       <<: *conhecimento
       DB_PATH: /estado/blis.db
       GRADE_PATH: /data/spinal/grade.json
+      MONITOR_NORMAS_SAIDA: /estado/monitor_normas.json   # verificação ao vivo no publicar
     volumes:
       - ./data:/data:ro            # RAIZ do app no container é "/", então data/ fica em /data
       - estado:/estado

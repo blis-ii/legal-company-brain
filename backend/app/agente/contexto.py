@@ -15,6 +15,7 @@ from pathlib import Path
 
 from app import db
 from app.agente.busca import Buscador, Trecho
+from app.normas.monitor import carregar_relatorio, frases_por_posicao
 
 MAX_FATOS = 6
 CANDIDATOS = 100  # o Qdrant devolve mais; a reordenação escolhe os TRECHOS melhores
@@ -80,6 +81,7 @@ def carregar_grade(caminho: Path) -> dict:
         if exc.exists()
         else {}
     )
+    grade["monitor"] = frases_por_posicao(carregar_relatorio(caminho.parent))
     return grade
 
 
@@ -256,6 +258,10 @@ def _fatos(
                         f"Vigência da posição {p['id']}", f"regra, {hoje}", _texto_posicao(p, hoje)
                     )
                 )
+                if frase := grade.get("monitor", {}).get(p["id"]):
+                    fatos.append(
+                        Fato(f"Monitor oficial da posição {p['id']}", "fonte oficial", frase)
+                    )
     return fatos[:MAX_FATOS], abster
 
 

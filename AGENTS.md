@@ -144,3 +144,10 @@ Demo sem Gmail: login em `POST /sessao {email}` (devolve `token`); com `Authoriz
 
 - `app/agente/llm.py`: `LLMBedrock` (Converse, 1,2 s entre chamadas, erros sobem para o grafo cair no extrativo). `LLM_PROVIDER=bedrock`; o modelo padrão é Claude Sonnet 4.5 porque o `deepseek.v3.2` é **negado** pela política do evento. Trocar o LLM da decisão "DeepSeek" é decisão do dono.
 - `app/mcp_servidor.py` + rota `POST /mcp` no `main.py`: MCP por JSON-RPC sem streaming (passa pelo nginx em `/api/mcp`). Ferramenta única `perguntar`, mesmo pipeline do `/ask`. A pessoa vem do token (`MCP_TOKENS`); sem `MCP_TOKENS` a rota responde 503. Como conectar: `docs/cerebro-mcp.md`.
+
+## 11. Monitor de normas (branch `feat/monitor-normas`)
+
+- `app/normas/monitor.py`: LexML (URN → código no Senado; fallback em `CODIGOS_SENADO`) + dados abertos do Senado (`disps[].refs`: normas que alteraram cada artigo). Regra: alteração assinada depois de `revisada_em` da posição = alerta; norma ausente de `normas.json` = `fora_da_base`. O Planalto não responde a partir daqui (timeout), por isso não é usado.
+- Relatório versionado em `data/spinal/monitor_normas.json`; ao vivo no deploy em `/estado/monitor_normas.json` (`MONITOR_NORMAS_SAIDA`). A CLI não grava se alguma consulta falhar.
+- Entra no contexto como fato "Monitor oficial da posição Pn" (só para quem tem a pasta `ESCRITORIO`) e em `GET /normas/monitor`.
+- Limites: só leis federais com URN; resoluções de agência (ex.: ANPD 15/2024) e a reforma tributária (sem URN de dispositivo) continuam só na base curada.

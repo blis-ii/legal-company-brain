@@ -1,0 +1,266 @@
+{
+ "verificado_em": "2026-12-05T20:12:48+00:00",
+ "fonte": "LexML Brasil + dados abertos do Senado Federal",
+ "posicoes": [
+  {
+   "id": "P1",
+   "titulo": "Limitação de responsabilidade",
+   "revisada_em": "2025-03-10",
+   "alerta": false,
+   "dispositivos": [
+    {
+     "id": "CC-402-403",
+     "rotulo": "Código Civil, arts. 402 e 403",
+     "urn": "urn:lex:br:federal:lei:2002-01-10;10406",
+     "status": "sem_alteracao_posterior",
+     "alteracoes": [],
+     "posteriores": [],
+     "fora_da_base": []
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "titulo": "Juros e correção na mora",
+   "revisada_em": "2023-08-15",
+   "alerta": true,
+   "dispositivos": [
+    {
+     "id": "CC-389",
+     "rotulo": "Código Civil, art. 389",
+     "urn": "urn:lex:br:federal:lei:2002-01-10;10406",
+     "status": "alterado_apos_revisao",
+     "alteracoes": [
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 389, Parágrafo Único",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Alteração",
+       "dispositivo": "Art. 389, caput",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      }
+     ],
+     "posteriores": [
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 389, Parágrafo Único",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Alteração",
+       "dispositivo": "Art. 389, caput",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      }
+     ],
+     "fora_da_base": []
+    },
+    {
+     "id": "CC-406",
+     "rotulo": "Código Civil, art. 406",
+     "urn": "urn:lex:br:federal:lei:2002-01-10;10406",
+     "status": "alterado_apos_revisao",
+     "alteracoes": [
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Alteração",
+       "dispositivo": "Art. 406, caput",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 406, § 1",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 406, § 2",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 406, § 3",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      }
+     ],
+     "posteriores": [
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Alteração",
+       "dispositivo": "Art. 406, caput",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 406, § 1",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 406, § 2",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      },
+      {
+       "norma": "Lei nº 14.905 de 28/06/2024",
+       "data": "2024-06-28",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 406, § 3",
+       "url": "https://legis.senado.leg.br/norma/552282"
+      }
+     ],
+     "fora_da_base": []
+    },
+    {
+     "id": "USURA-1",
+     "rotulo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+     "urn": "urn:lex:br:federal:decreto:1933-04-07;22626",
+     "status": "sem_alteracao_posterior",
+     "alteracoes": [
+      {
+       "norma": "Decreto-Lei nº 182 de 05/01/1938",
+       "data": "1938-01-05",
+       "tipo": "Revogação",
+       "dispositivo": "Art. 1, § 1",
+       "url": "https://legis.senado.leg.br/norma/443315"
+      },
+      {
+       "norma": "Decreto-Lei nº 182 de 05/01/1938",
+       "data": "1938-01-05",
+       "tipo": "Revogação",
+       "dispositivo": "Art. 1, § 2",
+       "url": "https://legis.senado.leg.br/norma/443315"
+      }
+     ],
+     "posteriores": [],
+     "fora_da_base": []
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "titulo": "Preço e tributos",
+   "revisada_em": "2023-05-02",
+   "alerta": false,
+   "dispositivos": [
+    {
+     "id": "TRIB-CONSUMO",
+     "rotulo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+     "urn": null,
+     "status": "sem_fonte_oficial"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "titulo": "Incidente de segurança (LGPD)",
+   "revisada_em": "2023-02-14",
+   "alerta": false,
+   "dispositivos": [
+    {
+     "id": "LGPD-48",
+     "rotulo": "Lei 13.709/2018 (LGPD), art. 48",
+     "urn": "urn:lex:br:federal:lei:2018-08-14;13709",
+     "status": "sem_alteracao_posterior",
+     "alteracoes": [],
+     "posteriores": [],
+     "fora_da_base": []
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "titulo": "Foro",
+   "revisada_em": "2024-09-02",
+   "alerta": false,
+   "dispositivos": [
+    {
+     "id": "CPC-63",
+     "rotulo": "CPC, art. 63",
+     "urn": "urn:lex:br:federal:lei:2015-03-16;13105",
+     "status": "sem_alteracao_posterior",
+     "alteracoes": [
+      {
+       "norma": "Lei nº 14.879 de 04/06/2024",
+       "data": "2024-06-04",
+       "tipo": "Alteração",
+       "dispositivo": "Art. 63, § 1",
+       "url": "https://legis.senado.leg.br/norma/584917"
+      },
+      {
+       "norma": "Lei nº 14.879 de 04/06/2024",
+       "data": "2024-06-04",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 63, § 5",
+       "url": "https://legis.senado.leg.br/norma/584917"
+      }
+     ],
+     "posteriores": [],
+     "fora_da_base": []
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "titulo": "Assinatura",
+   "revisada_em": "2023-10-01",
+   "alerta": true,
+   "dispositivos": [
+    {
+     "id": "CPC-784",
+     "rotulo": "CPC, art. 784",
+     "urn": "urn:lex:br:federal:lei:2015-03-16;13105",
+     "status": "alterado_apos_revisao",
+     "alteracoes": [
+      {
+       "norma": "Lei nº 14.620 de 13/07/2023",
+       "data": "2023-07-13",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 784, § 4",
+       "url": "https://legis.senado.leg.br/norma/584917"
+      },
+      {
+       "norma": "Lei nº 14.711 de 30/10/2023",
+       "data": "2023-10-30",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 784, caput, Inciso 11-A",
+       "url": "https://legis.senado.leg.br/norma/584917"
+      }
+     ],
+     "posteriores": [
+      {
+       "norma": "Lei nº 14.711 de 30/10/2023",
+       "data": "2023-10-30",
+       "tipo": "Acréscimo",
+       "dispositivo": "Art. 784, caput, Inciso 11-A",
+       "url": "https://legis.senado.leg.br/norma/584917"
+      }
+     ],
+     "fora_da_base": [
+      "Lei nº 14.711 de 30/10/2023"
+     ]
+    }
+   ]
+  }
+ ]
+}
