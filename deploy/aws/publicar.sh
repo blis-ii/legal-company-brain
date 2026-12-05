@@ -39,6 +39,7 @@ cat > "$TMP/params.json" <<JSON
  "if [ '${LIMPAR_BANCO:-0}' = 1 ]; then docker compose run --rm --no-deps --entrypoint rm backend -f /estado/blis.db; fi",
  "docker compose run --rm --no-deps --entrypoint rm backend -rf /estado/md",
  "docker compose run --rm --no-deps backend python -m app.conhecimento.exportar /data/spinal /estado/md",
+ "docker compose run --rm --no-deps backend python -m app.normas.monitor --dados /data/spinal --saida /estado/monitor_normas.json || echo 'monitor de normas: fonte oficial fora do ar, vale o relatório do pacote'",
  "docker compose --profile indexar run --rm indexador",
  "docker compose up -d --remove-orphans",
  "docker compose -f /opt/lcb/app/docker-compose.yml ps"

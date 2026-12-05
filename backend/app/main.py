@@ -22,6 +22,7 @@ from app.agente.llm import LLM, LLMMock, llm_padrao
 from app.ingestao.leitor_eml import ler_pasta_eml
 from app.ingestao.modelos import VinculoNovo
 from app.ingestao.pipeline import Resumo, ingerir
+from app.normas import monitor
 
 log = logging.getLogger("blis")
 
@@ -289,6 +290,16 @@ def central_alertas(pastas: Pastas, grade: Grade, dados: DadosSpinal) -> list[di
 def central_excecoes(pastas: Pastas, grade: Grade, dados: DadosSpinal) -> list[dict]:
     """Exceções com dono, alcance, prazo e o que cada uma sustenta."""
     return central.excecoes(grade, dados, pastas)
+
+
+@app.get("/normas/monitor")
+def normas_monitor(pessoa: PessoaLogada) -> dict:
+    """Fundamentos do playbook conferidos nas fontes oficiais (LexML + Senado), por regra."""
+    grade = Path(os.environ.get("GRADE_PATH", RAIZ / "data" / "spinal" / "grade.json"))
+    relatorio = monitor.carregar_relatorio(grade.parent)
+    if relatorio is None:
+        raise HTTPException(404, "monitor ainda não rodou: python -m app.normas.monitor")
+    return relatorio
 
 
 @app.get("/central/trilha/{alteracao}")
