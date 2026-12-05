@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.db import carregar_seed, conectar
+from tests.conftest import entrar
 
 HELENA, RAFA = 3, 5
 
@@ -22,14 +23,15 @@ def api():
     main.app.dependency_overrides.clear()
 
 
-def _get(c, rota, pessoa=HELENA):
-    r = c.get(rota, params={"pessoa": pessoa})
+def _get(api, rota, pessoa=HELENA):
+    c, conn = api
+    r = c.get(rota, headers=entrar(c, conn, pessoa))
     assert r.status_code == 200, r.text
     return r.json()
 
 
 def test_resumo_do_dia(api):
-    r = _get(api[0], "/central/resumo")
+    r = _get(api, "/central/resumo")
     assert r["hoje"] == "2026-12-05"
     assert r["pontos"] == {
         "total": 36,
@@ -49,7 +51,7 @@ def test_resumo_do_dia(api):
 
 
 def test_excecoes(api):
-    exc = {e["id"]: e for e in _get(api[0], "/central/excecoes")}
+    exc = {e["id"]: e for e in _get(api, "/central/excecoes")}
     assert exc["E1"]["status"] == "vencendo" and exc["E1"]["dias_para_expirar"] == 26
     assert [c["apelido"] for c in exc["E1"]["sustenta"]] == ["Nuvem Clara", "DataGuard"]
     assert exc["E5"]["status"] == "vencida"
@@ -59,15 +61,13 @@ def test_excecoes(api):
 
 def test_excecoes_respeitam_a_pasta(api):
     # Rafa só tem ALFA (+ ESCRITORIO): a E4 é da BETA e a E6 da GAMA.
-    ids = {e["id"] for e in _get(api[0], "/central/excecoes", RAFA)}
+    ids = {e["id"] for e in _get(api, "/central/excecoes", RAFA)}
     assert ids == {"E1", "E2", "E3", "E5"}
-    assert {"E1", "E2", "E3", "E4", "E5", "E6"} == {
-        e["id"] for e in _get(api[0], "/central/excecoes")
-    }
+    assert {"E1", "E2", "E3", "E4", "E5", "E6"} == {e["id"] for e in _get(api, "/central/excecoes")}
 
 
 def test_alertas_ordenados_por_severidade(api):
-    alertas = _get(api[0], "/central/alertas")
+    alertas = _get(api, "/central/alertas")
     ordem = {"critico": 0, "alto": 1, "medio": 2}
     assert [ordem[a["severidade"]] for a in alertas] == sorted(
         ordem[a["severidade"]] for a in alertas
@@ -82,14 +82,14 @@ def test_alertas_ordenados_por_severidade(api):
 
 
 def test_alerta_de_lei_aponta_a_trilha(api):
-    juros = next(a for a in _get(api[0], "/central/alertas") if a["id"] == "lei-P2")
+    juros = next(a for a in _get(api, "/central/alertas") if a["id"] == "lei-P2")
     assert juros["alteracoes"] == ["A-L14905"]
     assert juros["trilha"] == "/central/trilha/A-L14905"
     assert len(juros["contratos"]) == 6
 
 
 def test_trilha_da_lei_de_juros(api):
-    t = _get(api[0], "/central/trilha/A-L14905")
+    t = _get(api, "/central/trilha/A-L14905")
     assert t["alteracao"]["rotulo"] == "Lei 14.905/2024"
     assert "Código Civil, art. 406" in t["dispositivos"]
     assert [p["id"] for p in t["posicoes"]] == ["P2"] and t["posicoes"][0]["superada"] is True
@@ -100,19 +100,19 @@ def test_trilha_da_lei_de_juros(api):
 
 
 def test_trilha_inexistente(api):
-    assert api[0].get("/central/trilha/A-NADA", params={"pessoa": HELENA}).status_code == 404
+    assert api[0].get("/central/trilha/A-NADA", headers=entrar(*api, HELENA)).status_code == 404
 
 
-def test_pessoa_desconhecida(api):
+def test_sem_login(api):
     for rota in ("/central/resumo", "/central/alertas", "/central/excecoes"):
-        assert api[0].get(rota, params={"pessoa": 99}).status_code == 403
+        assert api[0].get(rota, params={"pessoa": HELENA}).status_code == 401
 
 
 def test_sem_pasta_nao_ve_nada(api):
     c, conn = api
     conn.execute("INSERT INTO pessoas (nome, email, papel) VALUES ('Nova', 'n@x.example', 'admin')")
     pid = conn.execute("SELECT id FROM pessoas WHERE email = 'n@x.example'").fetchone()[0]
-    r = _get(c, "/central/resumo", pid)
+    r = _get(api, "/central/resumo", pid)
     assert r["pontos"]["total"] == 0 and r["posicoes_desatualizadas"] == []
-    assert _get(c, "/central/alertas", pid) == []
-    assert _get(c, "/central/excecoes", pid) == []
+    assert _get(api, "/central/alertas", pid) == []
+    assert _get(api, "/central/excecoes", pid) == []

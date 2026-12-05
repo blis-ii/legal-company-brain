@@ -98,8 +98,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 
 class AskRequest(BaseModel):
-    question: str
-    pessoa: int
+    question: str  # um campo "pessoa" no corpo é ignorado: quem pergunta vem do token
 
 
 class AskResponse(BaseModel):
@@ -126,6 +125,7 @@ class SessaoRequest(BaseModel):
 
 
 class Sessao(BaseModel):
+    token: str
     pessoa: int
     nome: str
     papel: str
@@ -136,11 +136,13 @@ class Sessao(BaseModel):
 
 @app.post("/sessao", response_model=Sessao)
 def sessao(req: SessaoRequest, conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> Sessao:
-    """Identifica a pessoa pelo e-mail (demo: sem senha). Não concede acesso: pasta é pasta."""
+    """Login pelo e-mail (demo: sem senha). Devolve o token que as outras rotas exigem
+    (Authorization: Bearer <token>). Não concede acesso: pasta é pasta."""
     p = db.pessoa_por_email(conn, req.email)
     if p is None:
         raise HTTPException(401, "e-mail não cadastrado")
     return Sessao(
+        token=db.criar_sessao(conn, p["id"]),
         pessoa=p["id"],
         nome=p["nome"],
         papel=p["papel"],
@@ -148,6 +150,23 @@ def sessao(req: SessaoRequest, conn: Annotated[sqlite3.Connection, Depends(get_c
         sistema=db.sistema_nome(conn),
         pastas=db.pastas_da_pessoa(conn, p["id"]) or [],
     )
+
+
+def get_pessoa(
+    conn: Annotated[sqlite3.Connection, Depends(get_conn)],
+    authorization: Annotated[str | None, Header()] = None,
+) -> int:
+    """A pessoa vem só do token da sessão; nunca de um parâmetro escolhido pelo cliente."""
+    esquema, _, token = (authorization or "").partition(" ")
+    pessoa = db.pessoa_da_sessao(conn, token.strip()) if esquema.lower() == "bearer" else None
+    if pessoa is None:
+        raise HTTPException(
+            401, "faça login em POST /sessao", headers={"WWW-Authenticate": "Bearer"}
+        )
+    return pessoa
+
+
+PessoaLogada = Annotated[int, Depends(get_pessoa)]
 
 
 # ---------- Etapas 4 e 5: motor de contexto e agente ----------
@@ -195,15 +214,14 @@ def get_juiz(llm: Annotated[LLM, Depends(get_llm)]) -> LLM | None:
 @app.post("/ask", response_model=AskResponse)
 def ask(
     req: AskRequest,
+    pessoa: PessoaLogada,
     conn: Annotated[sqlite3.Connection, Depends(get_conn)],
     buscador: Annotated[Buscador, Depends(get_buscador)],
     grade: Annotated[dict, Depends(get_grade)],
     llm: Annotated[LLM, Depends(get_llm)],
     juiz: Annotated[LLM | None, Depends(get_juiz)],
 ) -> AskResponse:
-    if db.pastas_da_pessoa(conn, req.pessoa) is None:
-        raise HTTPException(403, "pessoa desconhecida")
-    r = responder(conn, buscador, grade, llm, req.question, req.pessoa, juiz)
+    r = responder(conn, buscador, grade, llm, req.question, pessoa, juiz)
     return AskResponse(answer=r.answer, sources=r.sources, abstencao=r.abstencao)
 
 
@@ -244,11 +262,10 @@ def get_dados_spinal() -> dict:
     return central.carregar_dados(grade.parent)
 
 
-def get_pastas(pessoa: int, conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> list[str]:
-    pastas = db.pastas_da_pessoa(conn, pessoa)
-    if pastas is None:
-        raise HTTPException(403, "pessoa desconhecida")
-    return pastas
+def get_pastas(
+    pessoa: PessoaLogada, conn: Annotated[sqlite3.Connection, Depends(get_conn)]
+) -> list[str]:
+    return db.pastas_da_pessoa(conn, pessoa) or []
 
 
 Pastas = Annotated[list[str], Depends(get_pastas)]
@@ -293,12 +310,10 @@ PastaEmails = Annotated[Path, Depends(get_pasta_emails)]
 def sincronizar(
     conn: Conn,
     pasta: PastaEmails,
-    pessoa: int,
+    pessoa: PessoaLogada,
     origem: Literal["imap", "eml"] = "eml",
 ) -> dict[str, int]:
     """Sincroniza como a pessoa logada: o escritório dela decide como o assunto é lido."""
-    if db.pastas_da_pessoa(conn, pessoa) is None:
-        raise HTTPException(403, "pessoa desconhecida")
     escritorio = db.escritorio_da_pessoa(conn, pessoa)
     if escritorio is None:
         raise HTTPException(409, "pessoa sem escritório cadastrado")
@@ -315,7 +330,7 @@ def sincronizar(
 
 
 @app.get("/contexto")
-def get_contexto(contrato: str, pessoa: int, conn: Conn) -> dict:
+def get_contexto(contrato: str, pessoa: PessoaLogada, conn: Conn) -> dict:
     try:
         return db.contexto(conn, contrato, pessoa)
     except LookupError as e:
@@ -325,7 +340,7 @@ def get_contexto(contrato: str, pessoa: int, conn: Conn) -> dict:
 
 
 @app.get("/revisao")
-def get_revisao(pessoa: int, conn: Conn) -> list[dict]:
+def get_revisao(pessoa: PessoaLogada, conn: Conn) -> list[dict]:
     try:
         return db.fila_revisao(conn, pessoa)
     except PermissionError as e:
@@ -333,13 +348,14 @@ def get_revisao(pessoa: int, conn: Conn) -> list[dict]:
 
 
 class Confirmacao(BaseModel):
-    pessoa: int
     contrato: str | None = None
     versao: int | None = None
 
 
 @app.post("/vinculos/{vinculo_id}/confirmar", status_code=201)
-def confirmar_vinculo(vinculo_id: int, corpo: Confirmacao, conn: Conn) -> dict:
+def confirmar_vinculo(
+    vinculo_id: int, corpo: Confirmacao, pessoa: PessoaLogada, conn: Conn
+) -> dict:
     """Cria um vínculo novo (manual, confirmado) na mesma mensagem. Nada é sobrescrito."""
     atual = conn.execute("SELECT * FROM vinculos WHERE id = ?", (vinculo_id,)).fetchone()
     if atual is None:
@@ -353,8 +369,8 @@ def confirmar_vinculo(vinculo_id: int, corpo: Confirmacao, conn: Conn) -> dict:
     versao = corpo.versao or atual["versao_citada"]
     if contrato_id is None or versao is None or versao < 1:
         raise HTTPException(422, "informe contrato e versão para confirmar")
-    if not db.pode_ver_contrato(conn, corpo.pessoa, contrato_id):
+    if not db.pode_ver_contrato(conn, pessoa, contrato_id):
         raise HTTPException(403, "sem acesso a este contrato")
     novo = VinculoNovo(contrato_id, versao, "manual", 1.0, atual["trecho"], "confirmado")
-    novo_id = db.salvar_vinculo(conn, atual["mensagem_id"], novo, confirmado_por=corpo.pessoa)
+    novo_id = db.salvar_vinculo(conn, atual["mensagem_id"], novo, confirmado_por=pessoa)
     return db.vinculo_por_id(conn, novo_id)

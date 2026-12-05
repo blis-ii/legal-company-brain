@@ -1,6 +1,7 @@
 """Acesso ao banco. Isola o SQLite para que o schema possa ser trocado sem mexer no resto."""
 
 import json
+import secrets
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -365,3 +366,15 @@ def pessoa_por_email(conn: sqlite3.Connection, email: str) -> sqlite3.Row | None
     return conn.execute(
         "SELECT id, nome, papel FROM pessoas WHERE email = ?", (email.strip().lower(),)
     ).fetchone()
+
+
+def criar_sessao(conn: sqlite3.Connection, pessoa_id: int) -> str:
+    token = secrets.token_urlsafe(32)
+    with conn:
+        conn.execute("INSERT INTO sessoes (token, pessoa_id) VALUES (?, ?)", (token, pessoa_id))
+    return token
+
+
+def pessoa_da_sessao(conn: sqlite3.Connection, token: str) -> int | None:
+    r = conn.execute("SELECT pessoa_id FROM sessoes WHERE token = ?", (token,)).fetchone()
+    return r[0] if r else None

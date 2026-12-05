@@ -42,7 +42,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 | 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/context-engine`, PR #15) indexa |
 | 4. Motor de contexto | ✅ `app/agente/contexto.py`: busca por pasta, conferência dupla no nosso banco, fatos de vigência de `grade.json` |
 | 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock` testado; **DeepSeek ainda não testado com chave real** |
-| 6. Interface e auditoria | ⬜ não começou. **O `/ask` agora exige `pessoa`**: o frontend precisa mandar `{question, pessoa}` |
+| 6. Interface e auditoria | ⬜ não começou. **Login obrigatório**: o frontend faz `POST /sessao {email}` e manda `Authorization: Bearer <token>` no `/ask {question}` e na `/central/*` |
 
 **Próximo passo:** rodar o placar com `LLM_PROVIDER=deepseek` (`docs/placar-mock.md` tem o resultado em mock: 19/21 fontes, 0/2 abstenções); juntar com o frontend; o dono decide sobre push/PR das duas branches.
 
@@ -50,7 +50,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 
 ```
 backend/app/
-  main.py               API: /health, /sistema, /sessao {email}, /ask {question, pessoa}, /sincronizar?pessoa=, /contexto, /revisao, /vinculos/{id}/confirmar
+  main.py               API: /health, /sistema, /sessao {email} → token; com Bearer: /ask {question}, /central/*, /sincronizar, /contexto, /revisao, /vinculos/{id}/confirmar
   db.py, schema.sql     banco SQLite, seed, consultas com acesso por pasta
   ingestao/
     assunto.py          lê o assunto "ESCRITÓRIO - TEMA - CLIENTE" (ignora Re:/Fwd:/ENC:)
@@ -119,7 +119,7 @@ ruff check . && ruff format --check . && pytest -q      # o mesmo que o CI roda
 uvicorn app.main:app --reload                           # http://localhost:8000/docs
 ```
 
-Demo sem Gmail: `POST /sincronizar?origem=eml&pessoa=1`, depois `GET /contexto?contrato=CTR-0042&pessoa=1` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051&pessoa=2` (Lucas, 403). Roteiro completo no `README.md`.
+Demo sem Gmail: login em `POST /sessao {email}` (devolve `token`); com `Authorization: Bearer <token>`: `POST /sincronizar?origem=eml`, `GET /contexto?contrato=CTR-0042` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051` (Lucas, 403). Roteiro completo no `README.md`.
 
 ## 8. Regras de trabalho
 
