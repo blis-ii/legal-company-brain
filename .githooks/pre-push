@@ -1,0 +1,13 @@
+#!/bin/sh
+# Bloqueia push direto na main. Mudancas entram por Pull Request.
+# Ative uma vez por clone: git config core.hooksPath .githooks
+protegida="refs/heads/main"
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$protegida" ]; then
+    echo "Push direto na main bloqueado. Envie a sua branch e abra um Pull Request." >&2
+    exit 1
+  fi
+done
+
+exit 0
