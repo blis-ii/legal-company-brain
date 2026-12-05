@@ -1,0 +1,27 @@
+{
+  "_aviso": "Resumos simplificados para a demo. Conferir sempre o texto oficial (Planalto/LexML) antes de usar fora do hackathon. IDs inspirados na URN LexML.",
+  "dispositivos": [
+    {"id": "CC-389", "rotulo": "Código Civil, art. 389", "urn": "urn:lex:br:federal:lei:2002-01-10;10406", "fragmento": "art389", "tema": "perdas e danos / correção monetária"},
+    {"id": "CC-406", "rotulo": "Código Civil, art. 406", "urn": "urn:lex:br:federal:lei:2002-01-10;10406", "fragmento": "art406", "tema": "taxa legal de juros"},
+    {"id": "USURA-1", "rotulo": "Decreto 22.626/1933 (Lei de Usura), art. 1º", "urn": "urn:lex:br:federal:decreto:1933-04-07;22626", "fragmento": "art1", "tema": "limite de juros"},
+    {"id": "CC-402-403", "rotulo": "Código Civil, arts. 402 e 403", "urn": "urn:lex:br:federal:lei:2002-01-10;10406", "fragmento": "art402", "tema": "perdas e danos"},
+    {"id": "TRIB-CONSUMO", "rotulo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)", "urn": null, "fragmento": null, "tema": "regime tributário do preço"},
+    {"id": "LGPD-48", "rotulo": "Lei 13.709/2018 (LGPD), art. 48", "urn": "urn:lex:br:federal:lei:2018-08-14;13709", "fragmento": "art48", "tema": "comunicação de incidente"},
+    {"id": "CPC-63", "rotulo": "CPC, art. 63", "urn": "urn:lex:br:federal:lei:2015-03-16;13105", "fragmento": "art63", "tema": "eleição de foro"},
+    {"id": "CPC-784", "rotulo": "CPC, art. 784", "urn": "urn:lex:br:federal:lei:2015-03-16;13105", "fragmento": "art784", "tema": "título executivo / assinatura"}
+  ],
+  "alteracoes": [
+    {"id": "A-L14905", "rotulo": "Lei 14.905/2024", "data": "2024-06-28", "altera": ["CC-389", "CC-406", "USURA-1"],
+     "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."},
+    {"id": "A-EC132", "rotulo": "EC 132/2023 (Reforma Tributária)", "data": "2023-12-20", "altera": ["TRIB-CONSUMO"],
+     "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."},
+    {"id": "A-LC214", "rotulo": "LC 214/2025", "data": "2025-01-16", "altera": ["TRIB-CONSUMO"],
+     "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."},
+    {"id": "A-ANPD15", "rotulo": "Resolução CD/ANPD nº 15/2024", "data": "2024-04-24", "altera": ["LGPD-48"],
+     "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."},
+    {"id": "A-L14879", "rotulo": "Lei 14.879/2024", "data": "2024-06-04", "altera": ["CPC-63"],
+     "resumo": "Eleição de foro deve guardar pertinência com domicílio das partes ou local da obrigação; foro aleatório é prática abusiva."},
+    {"id": "A-L14620", "rotulo": "Lei 14.620/2023", "data": "2023-07-13", "altera": ["CPC-784"],
+     "resumo": "Inclui §4º no art. 784: títulos eletrônicos admitem qualquer assinatura eletrônica, dispensadas testemunhas quando há provedor."}
+  ]
+}

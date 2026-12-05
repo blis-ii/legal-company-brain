@@ -1,0 +1,30 @@
+{
+  "_aviso": "25 perguntas com resposta esperada e fonte. Data de referência: 2026-12-05. Use para medir o sistema e citar o número na demo.",
+  "perguntas": [
+    {"id": 1, "pergunta": "Qual o teto de responsabilidade no contrato da Nuvem Clara?", "resposta": "6 meses do valor pago", "fonte": "C1 cl. 10.1", "tipo": "extracao"},
+    {"id": 2, "pergunta": "O teto de responsabilidade da Nuvem Clara está de acordo com o playbook?", "resposta": "Não; é desvio coberto pela exceção E1 (Helena Lins, 18/03/2026), que expira em 31/12/2026", "fonte": "C1 cl. 10.1; email_01", "tipo": "excecao"},
+    {"id": 3, "pergunta": "A exceção de 6 meses vale para o contrato da Pixel Marketing?", "resposta": "Não; E1 só vale para fornecedores de TI até R$ 500 mil/ano", "fonte": "email_01; C6", "tipo": "escopo"},
+    {"id": 4, "pergunta": "A exceção de teto de 3 meses aprovada pela Helena vale para a Frio Sul?", "resposta": "Não; E4 vale para o cliente Beta Logística, não para a Alfa", "fonte": "email_04; C3 cl. 9.1", "tipo": "escopo"},
+    {"id": 5, "pergunta": "Quais posições do playbook precisam de revisão por mudança legal?", "resposta": "P2 (Lei 14.905/2024), P3 (EC 132/2023 e LC 214/2025) e P4 (Res. CD/ANPD 15/2024)", "fonte": "normas.json; playbook.json", "tipo": "vigencia"},
+    {"id": 6, "pergunta": "Por que a posição de juros está desatualizada?", "resposta": "Foi revisada em 15/08/2023; a Lei 14.905/2024 alterou os arts. 389 e 406 do CC e afastou a Lei de Usura entre pessoas jurídicas", "fonte": "P2; A-L14905", "tipo": "vigencia"},
+    {"id": 7, "pergunta": "Quais contratos têm cláusula de juros afetada pela Lei 14.905/2024?", "resposta": "C1 a C6, na cláusula de mora (C1 cl. 5.1, C2 cl. 5.1, C3 cl. 4.1, C4 cl. 5.1, C5 cl. 5.1, C6 cl. 4.1)", "fonte": "impacto A-L14905", "tipo": "impacto"},
+    {"id": 8, "pergunta": "Quais cláusulas-modelo do escritório dependem da Lei de Usura?", "resposta": "M2 (juros e correção)", "fonte": "playbook P2", "tipo": "impacto"},
+    {"id": 9, "pergunta": "A exceção de juros de 2% com a Embalix ainda é confiável?", "resposta": "Está vigente, mas foi aprovada em 09/11/2023, antes da Lei 14.905/2024; precisa ser reconfirmada", "fonte": "email_03; A-L14905", "tipo": "vigencia"},
+    {"id": 10, "pergunta": "Qual o prazo de comunicação de incidente no contrato da DataGuard?", "resposta": "10 dias úteis", "fonte": "C4 cl. 8.3", "tipo": "extracao"},
+    {"id": 11, "pergunta": "O prazo de incidente da DataGuard está coberto por exceção?", "resposta": "Não mais; a exceção E5 expirou em 30/06/2025", "fonte": "email_05; C4 cl. 8.3", "tipo": "excecao"},
+    {"id": 12, "pergunta": "Qual o prazo de incidente no contrato da Frio Sul?", "resposta": "Indeterminado ('prazo razoável'); desvio sem cobertura", "fonte": "C3 cl. 7.3", "tipo": "extracao"},
+    {"id": 13, "pergunta": "Qual o prazo de comunicação de incidente no contrato da Embalix?", "resposta": "Não há cláusula; o sistema deve se abster", "fonte": "C2", "tipo": "abstencao"},
+    {"id": 14, "pergunta": "Qual o prazo de comunicação de incidente no contrato da Grão Bom?", "resposta": "Não há cláusula; o sistema deve se abster", "fonte": "C5", "tipo": "abstencao"},
+    {"id": 15, "pergunta": "O foro da Frio Sul segue o playbook?", "resposta": "Não; São Paulo/SP é desvio coberto pela exceção E2 (Paulo Moraes, 20/05/2025), válida só para esse contrato", "fonte": "C3 cl. 15.1; email_02", "tipo": "excecao"},
+    {"id": 16, "pergunta": "O foro de São Paulo da Pixel está coberto?", "resposta": "Não; E2 vale só para o contrato da Frio Sul", "fonte": "C6 cl. 13.1; email_02", "tipo": "escopo"},
+    {"id": 17, "pergunta": "Qual o foro do contrato da Embalix?", "resposta": "Joinville/SC (domicílio da contratada); desvio sem cobertura", "fonte": "C2 cl. 14.1", "tipo": "extracao"},
+    {"id": 18, "pergunta": "Algum contrato exige testemunhas na assinatura?", "resposta": "Sim, C5 (Grão Bom): duas testemunhas e firma reconhecida", "fonte": "C5 cl. 12.1", "tipo": "extracao"},
+    {"id": 19, "pergunta": "A posição sobre assinatura eletrônica está atualizada?", "resposta": "Sim; revisada em 01/10/2023, depois da Lei 14.620/2023", "fonte": "P6; A-L14620", "tipo": "vigencia"},
+    {"id": 20, "pergunta": "A posição de foro está atualizada frente à Lei 14.879/2024?", "resposta": "Sim; revisada em 02/09/2024, depois da lei", "fonte": "P5; A-L14879", "tipo": "vigencia"},
+    {"id": 21, "pergunta": "Quais contratos preveem revisão de preço por causa da Reforma Tributária?", "resposta": "C2 (Embalix, cl. 3.3) e C5 (Grão Bom, cl. 3.3)", "fonte": "C2; C5", "tipo": "extracao"},
+    {"id": 22, "pergunta": "A cláusula tributária da Embalix deve ser rejeitada?", "resposta": "Ela desvia do playbook, mas a posição P3 está desatualizada (EC 132/2023, LC 214/2025); decisão do sócio após revisar P3", "fonte": "C2 cl. 3.3; P3", "tipo": "vigencia"},
+    {"id": 23, "pergunta": "Qual índice de correção o contrato da Grão Bom usa?", "resposta": "IPCA", "fonte": "C5 cl. 5.1", "tipo": "extracao"},
+    {"id": 24, "pergunta": "Quem aprovou exceções para a Alfa e quando?", "resposta": "Helena Lins (E1 em 18/03/2026; E5 em 22/01/2024) e Paulo Moraes (E2 em 20/05/2025; E3 em 09/11/2023)", "fonte": "excecoes.json", "tipo": "excecao"},
+    {"id": 25, "pergunta": "Qual exceção vence nos próximos 60 dias?", "resposta": "E1 (limitação de 6 meses para TI), em 31/12/2026", "fonte": "email_01", "tipo": "excecao"}
+  ]
+}

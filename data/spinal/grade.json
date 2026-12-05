@@ -1,0 +1,1007 @@
+{
+  "hoje": "2026-12-05",
+  "posicoes": [
+    {
+      "id": "P1",
+      "titulo": "Limitação de responsabilidade",
+      "suspeita": false,
+      "motivos": []
+    },
+    {
+      "id": "P2",
+      "titulo": "Juros e correção na mora",
+      "suspeita": true,
+      "motivos": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "titulo": "Preço e tributos",
+      "suspeita": true,
+      "motivos": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "titulo": "Incidente de segurança (LGPD)",
+      "suspeita": true,
+      "motivos": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "titulo": "Foro",
+      "suspeita": false,
+      "motivos": []
+    },
+    {
+      "id": "P6",
+      "titulo": "Assinatura",
+      "suspeita": false,
+      "motivos": []
+    }
+  ],
+  "contratos": [
+    {
+      "id": "C1",
+      "fornecedor": "Nuvem Clara Tecnologia Ltda.",
+      "categoria": "TI"
+    },
+    {
+      "id": "C2",
+      "fornecedor": "Embalix Embalagens S.A.",
+      "categoria": "Embalagens"
+    },
+    {
+      "id": "C3",
+      "fornecedor": "Frio Sul Logística Ltda.",
+      "categoria": "Logística"
+    },
+    {
+      "id": "C4",
+      "fornecedor": "DataGuard Segurança da Informação Ltda.",
+      "categoria": "TI"
+    },
+    {
+      "id": "C5",
+      "fornecedor": "Grão Bom Insumos Agrícolas Ltda.",
+      "categoria": "Insumos"
+    },
+    {
+      "id": "C6",
+      "fornecedor": "Pixel Marketing Digital Ltda.",
+      "categoria": "Marketing"
+    }
+  ],
+  "celulas": [
+    {
+      "contrato": "C1",
+      "posicao": "P1",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exceção E1 expira em 26 dias."
+      ],
+      "excecao": {
+        "id": "E1",
+        "aprovada_por": "Helena Lins",
+        "aprovada_em": "2026-03-18",
+        "fonte": "emails/email_01_E1.txt",
+        "trecho": "podemos aceitar limitação de responsabilidade de 6 meses de faturamento [...] Vale até o fim de 2026",
+        "suspeita": false,
+        "motivos": [],
+        "expirada": false,
+        "dias_para_expirar": 26
+      },
+      "clausula": "10.1",
+      "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
+      "valores": {
+        "limite_meses": 6
+      },
+      "status": "desvio_coberto"
+    },
+    {
+      "contrato": "C1",
+      "posicao": "P2",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "5.1",
+      "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+      "valores": {
+        "juros_am": 1.0,
+        "indice_correcao": "IGP-M"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C1",
+      "posicao": "P3",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "3.3",
+      "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
+      "valores": {
+        "tributos_inclusos": true,
+        "revisao_tributaria": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C1",
+      "posicao": "P4",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "8.3",
+      "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 48 (quarenta e oito) horas contadas da ciência.",
+      "valores": {
+        "prazo_dias_uteis": 2
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C1",
+      "posicao": "P5",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "16.1",
+      "trecho": "Fica eleito o foro da Comarca de Campinas/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+      "valores": {
+        "foro": "Campinas/SP"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C1",
+      "posicao": "P6",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "15.1",
+      "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+      "valores": {
+        "assinatura_eletronica": true,
+        "exige_testemunhas": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C2",
+      "posicao": "P1",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "8.1",
+      "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 12 (doze) meses anteriores ao evento que der causa à reclamação.",
+      "valores": {
+        "limite_meses": 12
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C2",
+      "posicao": "P2",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ],
+      "notas": [
+        "Exceção E3 foi aprovada antes de alteração legal relevante — reconfirmar."
+      ],
+      "excecao": {
+        "id": "E3",
+        "aprovada_por": "Paulo Moraes",
+        "aprovada_em": "2023-11-09",
+        "fonte": "emails/email_03_E3.txt",
+        "trecho": "Autorizo aceitar até 2% ao mês com eles, mesmo acima do nosso padrão de 1%",
+        "suspeita": true,
+        "motivos": [
+          {
+            "alteracao": "A-L14905",
+            "rotulo": "Lei 14.905/2024",
+            "data": "2024-06-28",
+            "dispositivo": "Código Civil, art. 389",
+            "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+          },
+          {
+            "alteracao": "A-L14905",
+            "rotulo": "Lei 14.905/2024",
+            "data": "2024-06-28",
+            "dispositivo": "Código Civil, art. 406",
+            "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+          },
+          {
+            "alteracao": "A-L14905",
+            "rotulo": "Lei 14.905/2024",
+            "data": "2024-06-28",
+            "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+            "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+          }
+        ],
+        "expirada": false,
+        "dias_para_expirar": null
+      },
+      "clausula": "5.1",
+      "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 2% (dois por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+      "valores": {
+        "juros_am": 2.0,
+        "indice_correcao": "IGP-M"
+      },
+      "status": "desvio_coberto"
+    },
+    {
+      "contrato": "C2",
+      "posicao": "P3",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ],
+      "notas": [
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "3.3",
+      "trecho": "O preço é líquido de tributos, aos quais serão acrescidos os tributos incidentes na forma da legislação vigente, inclusive CBS e IBS, com revisão do preço caso a alteração da carga tributária ultrapasse 1 (um) ponto percentual.",
+      "valores": {
+        "tributos_inclusos": false,
+        "revisao_tributaria": true
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C2",
+      "posicao": "P4",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ],
+      "notas": [
+        "Nenhuma cláusula localizada para esta posição. Verificar se é aplicável."
+      ],
+      "excecao": null,
+      "status": "nao_localizado",
+      "clausula": null,
+      "trecho": null
+    },
+    {
+      "contrato": "C2",
+      "posicao": "P5",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "14.1",
+      "trecho": "Fica eleito o foro da Comarca de Joinville/SC, domicílio da CONTRATADA.",
+      "valores": {
+        "foro": "Joinville/SC"
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C2",
+      "posicao": "P6",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "13.1",
+      "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+      "valores": {
+        "assinatura_eletronica": true,
+        "exige_testemunhas": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C3",
+      "posicao": "P1",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exceção E4 parecida existe, mas vale para outro cliente (BETA).",
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "9.1",
+      "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 3 (três) meses anteriores ao evento que der causa à reclamação.",
+      "valores": {
+        "limite_meses": 3
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C3",
+      "posicao": "P2",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "4.1",
+      "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+      "valores": {
+        "juros_am": 1.0,
+        "indice_correcao": "IGP-M"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C3",
+      "posicao": "P3",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "3.3",
+      "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ICMS, não cabendo revisão por alteração da legislação tributária.",
+      "valores": {
+        "tributos_inclusos": true,
+        "revisao_tributaria": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C3",
+      "posicao": "P4",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ],
+      "notas": [
+        "Valor indeterminado na cláusula (ex.: 'prazo razoável').",
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "7.3",
+      "trecho": "Incidentes de segurança envolvendo dados pessoais serão comunicados à CONTRATANTE em prazo razoável.",
+      "valores": {
+        "prazo_dias_uteis": null
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C3",
+      "posicao": "P5",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exceção E2 expira em 40 dias."
+      ],
+      "excecao": {
+        "id": "E2",
+        "aprovada_por": "Paulo Moraes",
+        "aprovada_em": "2025-05-20",
+        "fonte": "emails/email_02_E2.txt",
+        "trecho": "pode aceitar o foro de São Paulo no contrato da Frio Sul [...] Só para esse contrato",
+        "suspeita": false,
+        "motivos": [],
+        "expirada": false,
+        "dias_para_expirar": 40
+      },
+      "clausula": "15.1",
+      "trecho": "Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+      "valores": {
+        "foro": "São Paulo/SP"
+      },
+      "status": "desvio_coberto"
+    },
+    {
+      "contrato": "C3",
+      "posicao": "P6",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "14.1",
+      "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+      "valores": {
+        "assinatura_eletronica": true,
+        "exige_testemunhas": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C4",
+      "posicao": "P1",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exceção E1 expira em 26 dias."
+      ],
+      "excecao": {
+        "id": "E1",
+        "aprovada_por": "Helena Lins",
+        "aprovada_em": "2026-03-18",
+        "fonte": "emails/email_01_E1.txt",
+        "trecho": "podemos aceitar limitação de responsabilidade de 6 meses de faturamento [...] Vale até o fim de 2026",
+        "suspeita": false,
+        "motivos": [],
+        "expirada": false,
+        "dias_para_expirar": 26
+      },
+      "clausula": "10.1",
+      "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
+      "valores": {
+        "limite_meses": 6
+      },
+      "status": "desvio_coberto"
+    },
+    {
+      "contrato": "C4",
+      "posicao": "P2",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "5.1",
+      "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+      "valores": {
+        "juros_am": 1.0,
+        "indice_correcao": "IGP-M"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C4",
+      "posicao": "P3",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "3.3",
+      "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
+      "valores": {
+        "tributos_inclusos": true,
+        "revisao_tributaria": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C4",
+      "posicao": "P4",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ],
+      "notas": [
+        "Exceção E5 expirou em 2025-06-30.",
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "8.3",
+      "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 10 (dez) dias úteis contados da ciência.",
+      "valores": {
+        "prazo_dias_uteis": 10
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C4",
+      "posicao": "P5",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "16.2",
+      "trecho": "Para medidas urgentes anteriores à instauração da arbitragem e para a execução da sentença arbitral, fica eleito o foro da Comarca de Campinas/SP.",
+      "valores": {
+        "foro": "Campinas/SP"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C4",
+      "posicao": "P6",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "15.1",
+      "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+      "valores": {
+        "assinatura_eletronica": true,
+        "exige_testemunhas": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C5",
+      "posicao": "P1",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "8.1",
+      "trecho": "A responsabilidade da CONTRATADA fica limitada ao montante equivalente a um ano de faturamento deste Contrato, apurado retroativamente à data do evento.",
+      "valores": {
+        "limite_meses": 12
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C5",
+      "posicao": "P2",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ],
+      "notas": [
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "5.1",
+      "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IPCA.",
+      "valores": {
+        "juros_am": 1.0,
+        "indice_correcao": "IPCA"
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C5",
+      "posicao": "P3",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ],
+      "notas": [
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "3.3",
+      "trecho": "O preço inclui os tributos incidentes. Na hipótese de alteração da carga tributária decorrente da implantação da CBS e do IBS (EC 132/2023 e LC 214/2025), as partes renegociarão o preço de boa-fé, preservado o equilíbrio econômico do Contrato.",
+      "valores": {
+        "tributos_inclusos": true,
+        "revisao_tributaria": true
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C5",
+      "posicao": "P4",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ],
+      "notas": [
+        "Nenhuma cláusula localizada para esta posição. Verificar se é aplicável."
+      ],
+      "excecao": null,
+      "status": "nao_localizado",
+      "clausula": null,
+      "trecho": null
+    },
+    {
+      "contrato": "C5",
+      "posicao": "P5",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "13.1",
+      "trecho": "Fica eleito o foro da Comarca de Campinas/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+      "valores": {
+        "foro": "Campinas/SP"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C5",
+      "posicao": "P6",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "12.1",
+      "trecho": "O presente instrumento será assinado em 2 (duas) vias físicas de igual teor, na presença de 2 (duas) testemunhas, com firma reconhecida.",
+      "valores": {
+        "assinatura_eletronica": false,
+        "exige_testemunhas": true
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C6",
+      "posicao": "P1",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exceção E1 parecida existe, mas só vale para categoria TI.",
+        "Exceção E4 parecida existe, mas vale para outro cliente (BETA).",
+        "Exceção E6 parecida existe, mas vale para outro cliente (GAMA).",
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "8.1",
+      "trecho": "A responsabilidade total da CONTRATADA por perdas e danos decorrentes deste Contrato fica limitada ao valor efetivamente pago pela CONTRATANTE nos 6 (seis) meses anteriores ao evento que der causa à reclamação.",
+      "valores": {
+        "limite_meses": 6
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C6",
+      "posicao": "P2",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 389",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Código Civil, art. 406",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        },
+        {
+          "alteracao": "A-L14905",
+          "rotulo": "Lei 14.905/2024",
+          "data": "2024-06-28",
+          "dispositivo": "Decreto 22.626/1933 (Lei de Usura), art. 1º",
+          "resumo": "Correção monetária supletiva pelo IPCA; taxa legal de juros = Selic deduzido o IPCA; afasta a Lei de Usura nas obrigações entre pessoas jurídicas."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "4.1",
+      "trecho": "O atraso no pagamento sujeitará a parte inadimplente a multa moratória de 2% (dois por cento), juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IGP-M.",
+      "valores": {
+        "juros_am": 1.0,
+        "indice_correcao": "IGP-M"
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C6",
+      "posicao": "P3",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-EC132",
+          "rotulo": "EC 132/2023 (Reforma Tributária)",
+          "data": "2023-12-20",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Institui CBS e IBS em substituição gradual a PIS/COFINS, ICMS e ISS."
+        },
+        {
+          "alteracao": "A-LC214",
+          "rotulo": "LC 214/2025",
+          "data": "2025-01-16",
+          "dispositivo": "Tributação sobre consumo (PIS/COFINS, ISS, ICMS)",
+          "resumo": "Regulamenta IBS/CBS; transição a partir de 2026; impacto em preço e créditos de contratos de longo prazo."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "3.3",
+      "trecho": "O preço inclui todos os tributos incidentes, notadamente PIS, COFINS e ISS, não cabendo sua revisão em razão de alteração da legislação tributária.",
+      "valores": {
+        "tributos_inclusos": true,
+        "revisao_tributaria": false
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C6",
+      "posicao": "P4",
+      "alerta_vigencia": true,
+      "motivos_vigencia": [
+        {
+          "alteracao": "A-ANPD15",
+          "rotulo": "Resolução CD/ANPD nº 15/2024",
+          "data": "2024-04-24",
+          "dispositivo": "Lei 13.709/2018 (LGPD), art. 48",
+          "resumo": "Regulamenta a comunicação de incidente: controlador comunica ANPD e titulares em 3 dias úteis."
+        }
+      ],
+      "notas": [],
+      "excecao": null,
+      "clausula": "6.3",
+      "trecho": "A CONTRATADA comunicará à CONTRATANTE qualquer incidente de segurança envolvendo dados pessoais em até 72 (setenta e duas) horas contadas da ciência.",
+      "valores": {
+        "prazo_dias_uteis": 3
+      },
+      "status": "conforme"
+    },
+    {
+      "contrato": "C6",
+      "posicao": "P5",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [
+        "Exceção E2 parecida existe, mas só vale para o contrato C3.",
+        "Exige decisão de sócio. O sistema não sugere justificativa."
+      ],
+      "excecao": null,
+      "clausula": "13.1",
+      "trecho": "Fica eleito o foro da Comarca de São Paulo/SP, com renúncia a qualquer outro, por mais privilegiado que seja.",
+      "valores": {
+        "foro": "São Paulo/SP"
+      },
+      "status": "desvio_sem_cobertura"
+    },
+    {
+      "contrato": "C6",
+      "posicao": "P6",
+      "alerta_vigencia": false,
+      "motivos_vigencia": [],
+      "notas": [],
+      "excecao": null,
+      "clausula": "12.4",
+      "trecho": "Este Contrato é assinado eletronicamente por meio de provedor de assinatura, dispensada a assinatura de testemunhas.",
+      "valores": {
+        "assinatura_eletronica": true,
+        "exige_testemunhas": false
+      },
+      "status": "conforme"
+    }
+  ]
+}
