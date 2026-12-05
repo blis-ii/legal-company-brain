@@ -126,6 +126,7 @@ def llm_padrao() -> LLM:
         return LLMDeepSeek(chave, os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"))
     if provedor == "bedrock":
         return LLMBedrock(
-            os.environ.get("BEDROCK_MODEL_ID", "deepseek.v3.2"), cliente=_cliente_bedrock()
+            os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-5-20250929-v1:0"),
+            cliente=_cliente_bedrock(),
         )
     raise RuntimeError(f"LLM_PROVIDER={provedor!r} inválido. Use mock, deepseek ou bedrock.")

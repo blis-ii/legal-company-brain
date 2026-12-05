@@ -6,7 +6,7 @@ streaming) com uma ferramenta só, `perguntar`, que roda o mesmo pipeline do `/a
 
 - **Quem pergunta vem do token**, nunca do argumento: `MCP_TOKENS="token:id_da_pessoa"`.
   O Claude Code vê só as pastas dessa pessoa.
-- **LLM:** `LLM_PROVIDER=bedrock` (`BEDROCK_MODEL_ID`, padrão `deepseek.v3.2`). Na EC2 as
+- **LLM:** `LLM_PROVIDER=bedrock` (`BEDROCK_MODEL_ID`, padrão Claude Sonnet 4.5; o `deepseek.v3.2` é negado pela política do evento). Na EC2 as
   credenciais vêm do perfil da instância. As chamadas são espaçadas em 1,2 s (regra do evento:
   menos de 1 req/s). Se o Bedrock falhar, o grafo cai para a resposta extrativa.
 
