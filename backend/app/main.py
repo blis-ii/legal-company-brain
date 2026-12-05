@@ -37,7 +37,9 @@ def ask(req: AskRequest) -> AskResponse:
             Source(
                 title="Código Civil, art. 421",
                 location="https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
-                excerpt="A liberdade contratual será exercida nos limites da função social do contrato.",
+                excerpt=(
+                    "A liberdade contratual será exercida nos limites da função social do contrato."
+                ),
             )
         ],
     )
