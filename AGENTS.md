@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de qualquer tarefa. Ele diz o que é o projeto, o que já existe, o que foi decidido e qual é o próximo passo. **Atualize a seção "Estado atual" ao terminar uma etapa.**
 >
-> Última atualização: 05/12/2026, 14h30.
+> Última atualização: 05/12/2026, 14h40.
 
 ## 1. O projeto em uma frase
 
@@ -41,7 +41,7 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 | 2. Ingestão e normalização | ✅ pronta em `feat/ingestao` |
 | 3. Camada de conhecimento (`.md` → Qdrant) | 🟡 em design. O embedding no Qdrant é feito pelo sistema **de um colega do time**; nós geramos os `.md` |
 | 4. Motor de contexto | 🟡 em design (junto com a 5) |
-| 5. Agente de IA com guardrail | 🟡 em design: caminho **B** escolhido (ver §5) |
+| 5. Agente de IA com guardrail | 🟡 em design: caminho **A** escolhido (ver §5) |
 | 6. Interface e auditoria | ⬜ não começou (o frontend só chama o `/ask` de exemplo) |
 
 **Próximo passo:** escrever o design das etapas 3 a 5 em `docs/superpowers/specs/` e obter a aprovação do dono **antes** de qualquer código.
@@ -74,7 +74,7 @@ Specs e plano já executados: `docs/superpowers/specs/2026-12-05-fontes-e-ingest
 | 05/12 | Público-alvo mudou: escritórios de **médio a grande porte**. O banco vai mudar para isso. |
 | 05/12 | A saída da nossa ingestão passa a ser **arquivos `.md`**, que o sistema do colega transforma em embeddings no **Qdrant**. |
 | 05/12 | O **agente de IA e o guardrail ficam no nosso repositório**, lendo o Qdrant do colega. |
-| 05/12 | Caminho **B**: usar o repositório [`ia-eko`](https://github.com/EcoCiente-Instituto-J-F/ia-eko) (MIT) como base, reaproveitando ao máximo o pipeline e o guardrail dele, **sem perder a essência da §2**. |
+| 05/12 | Caminho **A**: trazer o **pipeline e o guardrail** do [`ia-eko`](https://github.com/EcoCiente-Instituto-J-F/ia-eko) (MIT) para dentro do **nosso** backend (FastAPI + LangGraph), sem trazer os bancos e especialistas dele. O caminho B (usar o `ia-eko` inteiro como base) foi descartado: arriscado demais para o prazo. |
 | 05/12 | LLM: **DeepSeek** (`LLM_PROVIDER=deepseek`, já suportado pelo `ia-eko`). |
 | 05/12 | **Não** haverá mascaramento de dados por perfil (ex.: esconder CPF do estagiário). Quem tem acesso à pasta vê tudo. |
 | 05/12 | Frontend em React + Vite (não Next.js). |
@@ -83,7 +83,7 @@ Specs e plano já executados: `docs/superpowers/specs/2026-12-05-fontes-e-ingest
 - Formato do `.md` e o contrato com o sistema do colega. **Proposta (não aprovada):** um `.md` por e-mail, com cabeçalho YAML contendo `message_id` (ID estável para substituir sem duplicar), `pasta`, `cliente`, `contrato`, `versao`, `status_vinculo`, `suspeita_injecao` e `data`. A `pasta` vai para o payload do Qdrant para filtrar o acesso na busca.
 - Qual banco substitui o SQLite (o `ia-eko` usa PostgreSQL, MongoDB, Redis e Neo4j opcional).
 
-## 6. O que o `ia-eko` traz (para o caminho B)
+## 6. O que aproveitar do `ia-eko` (caminho A)
 
 Pipeline LangGraph: `guardrail_entrada → memória → orquestrador → especialista → juiz_saida → (correção) → guardrail_saida`.
 
@@ -93,7 +93,7 @@ Pipeline LangGraph: `guardrail_entrada → memória → orquestrador → especia
 - `src/services/qdrant_service.py`, `rag_service.py`: busca no Qdrant.
 - Modo `LLM_PROVIDER=mock`: roda sem chamar nenhuma IA (útil para CI e demo offline).
 
-O que é específico do domínio dele (reciclagem, condomínios, perfis como `SINDICO_RESIDENCIAL`, especialistas `analytics`/`coletas`/`grafo`) **não** faz parte do nosso produto.
+**Não trazer:** MongoDB, Redis, Neo4j, memória de conversa, especialistas de reciclagem (`faq`, `educacional`, `analytics`, `coletas`, `grafo`) e perfis de condomínio. Os perfis viram os nossos (advogado, estagiário, admin) e a autorização vira **acesso por pasta**.
 
 ## 7. Como rodar e testar (`feat/ingestao`)
 
