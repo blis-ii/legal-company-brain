@@ -220,6 +220,9 @@ def construir(
             )
             for n in citacoes(resposta)
         ]
+        # [n] da resposta passa a apontar para a posição da fonte em sources (1, 2, …).
+        novo = {n: i for i, n in enumerate(citacoes(resposta), start=1)}
+        resposta = re.sub(r"\[(\d+)\]", lambda m: f"[{novo[int(m.group(1))]}]", resposta)
         return {"resultado": Resultado(sanitize_output(resposta), sources, False)}
 
     g = StateGraph(Estado)
