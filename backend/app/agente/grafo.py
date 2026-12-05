@@ -51,6 +51,7 @@ class Source(BaseModel):
     title: str
     location: str  # ex.: "cl. 8.3" ou "e-mail, 2023-11-09"
     excerpt: str
+    id: str = ""  # doc_id da fonte (ex.: C4, email_03_E3) ou "regra"
 
 
 @dataclass
@@ -84,6 +85,7 @@ def _fontes(ctx: Contexto) -> list[dict[str, Any]]:
                 "local": local,
                 "texto": t.texto,
                 "tipo": t.tipo,
+                "id": t.doc_id,
                 "suspeita": t.suspeita_injecao,
             }
         )
@@ -94,6 +96,7 @@ def _fontes(ctx: Contexto) -> list[dict[str, Any]]:
                 "local": f.local,
                 "texto": f.texto,
                 "tipo": "regra",
+                "id": "regra",
                 "suspeita": False,
             }
         )
@@ -206,6 +209,7 @@ def construir(
                 title=sanitize_output(e["fontes"][n - 1]["titulo"]),
                 location=sanitize_output(e["fontes"][n - 1]["local"]),
                 excerpt=sanitize_output(e["fontes"][n - 1]["texto"][:EXCERTO]),
+                id=e["fontes"][n - 1]["id"],
             )
             for n in citacoes(resposta)
         ]

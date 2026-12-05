@@ -156,3 +156,8 @@ def test_mock_pula_cabecalho_do_email(conn, grade):
     )
     r = responder(conn, Buscador(email), grade, LLMMock(), "juros Embalix", _helena(conn))
     assert r.answer.startswith("Autorizo aceitar até 2% ao mês")
+
+
+def test_source_traz_id_do_documento(conn, grade):
+    r = responder(conn, Buscador(C4), grade, LLMMock(), "prazo DataGuard", _helena(conn))
+    assert r.sources[0].id == "C4"
