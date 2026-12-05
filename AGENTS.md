@@ -134,7 +134,13 @@ Demo sem Gmail: login em `POST /sessao {email}` (devolve `token`); com `Authoriz
 - Nada de push, PR ou merge sem o dono pedir. Push direto na `main` nunca: sempre por PR.
 - Prazo do hackathon: até as **18h de 05/12/2026**.
 
-## 9. Bedrock e `/mcp` (branch `feat/cerebro-mcp`)
+## 9. Login, central e deploy
+
+- **Login:** `POST /sessao {email}` → `token` (demo sem senha). Toda rota com dados exige `Authorization: Bearer <token>`; a pessoa vem do token, **nunca** de parâmetro (teste: `backend/tests/test_autenticacao.py`). Acesso continua por pasta.
+- **Central:** `app/central.py`, rotas `/central/resumo`, `/alertas`, `/excecoes`, `/trilha/{alteracao}`. Só regra determinística (`grade.json` + pacote), sem LLM.
+- **Deploy:** `deploy/aws/` (EC2 + Docker Compose, S3 privado, SSM). `infra.sh` e `publicar.sh`; segredos em `deploy/aws/.env.aws` (ignorado). Qdrant em arquivo: a indexação roda com a API parada. Ordem de merge combinada: `main ← login-escritorio ← cerebro-mcp ← central ← deploy-aws`.
+
+## 10. Bedrock e `/mcp` (branch `feat/cerebro-mcp`)
 
 - `app/agente/llm.py`: `LLMBedrock` (Converse, 1,2 s entre chamadas, erros sobem para o grafo cair no extrativo). `LLM_PROVIDER=bedrock`; o modelo padrão é Claude Sonnet 4.5 porque o `deepseek.v3.2` é **negado** pela política do evento. Trocar o LLM da decisão "DeepSeek" é decisão do dono.
 - `app/mcp_servidor.py` + rota `POST /mcp` no `main.py`: MCP por JSON-RPC sem streaming (passa pelo nginx em `/api/mcp`). Ferramenta única `perguntar`, mesmo pipeline do `/ask`. A pessoa vem do token (`MCP_TOKENS`); sem `MCP_TOKENS` a rota responde 503. Como conectar: `docs/cerebro-mcp.md`.
