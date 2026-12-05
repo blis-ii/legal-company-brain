@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de qualquer tarefa. Ele diz o que é o projeto, o que já existe, o que foi decidido e qual é o próximo passo. **Atualize a seção "Estado atual" ao terminar uma etapa.**
 >
-> Última atualização: 05/12/2026, fim da tarde (etapas 3 a 5 implementadas).
+> Última atualização: 05/12/2026, fim da tarde (etapas 1 a 5 na `main` pelo PR #14; placar com DeepSeek medido).
 
 ## 1. O projeto em uma frase
 
@@ -25,13 +25,19 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 
 - **Pasta de trabalho:** `C:\Users\heitormiasato-ieg\Documents - Fora do OneDrive\template`.
   A cópia antiga em `OneDrive - Instituto J&F\...\BLIS\repos\template` está **desatualizada: não use**. (O `&` no caminho também quebra o `npm run` no Windows.)
-- **Remoto:** `https://github.com/blis-ii/legal-company-brain`. **Nenhuma branch foi enviada ainda.** Não faça push nem abra PR sem o dono pedir.
+- **Remoto:** `https://github.com/blis-ii/legal-company-brain`. A `main` só recebe mudanças por Pull Request: o hook `.githooks/pre-push` recusa push direto (ative com `git config core.hooksPath .githooks`). Não faça push nem abra PR sem o dono pedir.
 
 | Branch | Conteúdo | Estado |
 |---|---|---|
-| `main` | Template inicial + schema do banco (SQLite) + seed sintético + specs | base |
-| `feat/ingestao` | Etapas 1 e 2 completas (leitura de e-mail, identificação, API, demo) | **a mais atual do backend**, 69 testes verdes |
-| `feat/frontend-react-vite` | Frontend migrado de Next.js para React + Vite, CI com `npm ci` | pronta, ainda não juntada com `feat/ingestao` |
+| `main` | Etapas 1 a 5 (PR #14, vindo de `feat/ingestao`) | **base atual**, CI verde |
+| `feat/frontend-react-vite` | Frontend migrado de Next.js para React + Vite | PR #15 aberto, com o time humano; precisa mandar `{question, pessoa}` ao `/ask` |
+| `docs/readme` | README do Legal Company Brain, hook que bloqueia push na `main`, este arquivo | PR para a `main` |
+| `feat/login-escritorio` | `POST /sessao {email}` → token; pessoa só pelo `Authorization: Bearer`; escritório vindo do banco | pronta, 149 testes (sessão template-50); login sem senha (demo) |
+| `feat/deploy-aws` | Deploy na AWS (EC2), sobre a `feat/central` | pronta; republicar só depois do merge |
+| `feat/cerebro-mcp` | Provedor Bedrock (`LLM_PROVIDER=bedrock`) e rota `/mcp` | pronta, 161 testes (sessão template-59) |
+| `feat/central` | Sobre a `feat/cerebro-mcp`; token obrigatório em todos os endpoints | pronta, 183 testes (sessão template-50) |
+| `feat/busca-melhor` | Busca híbrida no motor de contexto (placar DeepSeek 14 → 18/21) | pronta, 141 testes (sessão template-19) |
+| `fix/renumerar-citacoes` | Citações `[n]` na ordem de `sources`; juiz acha o JSON no meio do texto | pronta (sessão template-19) |
 
 ## 4. Estado atual
 
@@ -41,10 +47,10 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 | 2. Ingestão e normalização | ✅ pronta em `feat/ingestao` |
 | 3. Camada de conhecimento (`.md` → Qdrant) | ✅ `app/conhecimento/exportar.py` gera os `.md`; o `ingest-md` do colega (`blis-ii/context-engine`, branch `feat/context-engine`, PR #15) indexa |
 | 4. Motor de contexto | ✅ `app/agente/contexto.py`: busca por pasta, conferência dupla no nosso banco, fatos de vigência de `grade.json` |
-| 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock` testado; **DeepSeek ainda não testado com chave real** |
+| 5. Agente de IA com guardrail | ✅ `app/agente/grafo.py` (LangGraph): guardrail → contexto → responder → juiz → correção → guardrail. `mock`: 19/21 fontes certas, 0/2 abstenções. **DeepSeek (chave real): 14/21 fontes certas, 2/2 abstenções**; as perdas eram abstenções porque a busca não trazia a cláusula certa. Com a busca híbrida da `feat/busca-melhor` (100 candidatos reordenados por vetor + palavras + contrato citado): **18/21 fontes, 2/2 abstenções** (faltam Q3, Q9 e Q25) |
 | 6. Interface e auditoria | ⬜ não começou. **O `/ask` agora exige `pessoa`**: o frontend precisa mandar `{question, pessoa}` |
 
-**Próximo passo:** rodar o placar com `LLM_PROVIDER=deepseek` (`docs/placar-mock.md` tem o resultado em mock: 19/21 fontes, 0/2 abstenções); juntar com o frontend; o dono decide sobre push/PR das duas branches.
+**Próximo passo:** o dono envia e abre os PRs, nesta ordem: `docs/readme`, `feat/busca-melhor`, `fix/renumerar-citacoes`, depois `feat/login-escritorio` → `feat/cerebro-mcp` → `feat/central` → `feat/deploy-aws`; republicar a EC2 depois do merge; ajustar o frontend (PR #15) ao login; etapa 6. A API não lê o `.env` sozinha: carregue com `set -a; . ./.env; set +a` antes do `scripts/preparar_demo.sh`.
 
 ### O que existe em `feat/ingestao` (backend, Python 3.12 + FastAPI + SQLite)
 
@@ -94,8 +100,9 @@ Specs e planos já executados: `docs/superpowers/specs/2026-12-05-fontes-e-inges
 | 05/12 | Vigência vem da **regra** (`grade.json`), nunca do LLM. Pastas: `ALFA`, `BETA`, `GAMA` (por cliente) e `ESCRITORIO` (playbook e normas). |
 
 ### Pendente de decisão
-- Resolvido: `feat/ingestao` entrou na `main` (PR #14) e a busca por pasta do colega entrou na `feat/context-engine` dele (PR #15).
-- Usar o DeepSeek pela API própria ou pelo Bedrock do evento (`deepseek.v3.2`; ainda não implementado).
+- Resolvido: `feat/ingestao` entrou na `main` (PR #14) e a busca por pasta do colega entrou na `feat/context-engine` dele (PR #15 do `context-engine`).
+- PRs do dependabot (#6 a #13): **ignorar** por decisão do dono.
+- IA da demo: DeepSeek pela API própria (testado) ou Claude Sonnet 4.5 pelo Bedrock do evento (o `deepseek.v3.2` é negado pela política do evento; Bedrock em `feat/cerebro-mcp`, já no ar na EC2).
 
 ## 6. O que aproveitar do `ia-eko` (caminho A)
 
@@ -125,5 +132,5 @@ Demo sem Gmail: `POST /sincronizar?origem=eml`, depois `GET /contexto?contrato=C
 - Respostas e documentos em **português**.
 - Teste primeiro (TDD); o CI (`ruff` + `pytest` no backend; lint, type check e build no frontend) precisa ficar verde.
 - Commits pequenos, mensagens no padrão `tipo(escopo): descrição`.
-- Nada de push, PR ou merge sem o dono pedir.
+- Nada de push, PR ou merge sem o dono pedir. Push direto na `main` nunca: sempre por PR.
 - Prazo do hackathon: até as **18h de 05/12/2026**.
