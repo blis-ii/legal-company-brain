@@ -1,0 +1,23 @@
+{
+  "_aviso": "Dados SINTETICOS para a demo do BLIS II. Nenhum cliente ou contrato real.",
+  "pastas": ["Empresarial", "Imobiliário"],
+  "pessoas": [
+    {"nome": "Dra. Ana", "email": "ana@silva-adv.example", "papel": "advogado", "pastas": ["Empresarial", "Imobiliário"]},
+    {"nome": "Lucas", "email": "lucas@silva-adv.example", "papel": "estagiario", "pastas": ["Empresarial"]}
+  ],
+  "clientes": ["Maria Souza", "João Ávila", "Beta Ltda"],
+  "contratos": [
+    {"codigo": "CTR-0042", "cliente": "Maria Souza", "pasta": "Empresarial",
+     "versoes": [[1, "2026-08-01"], [2, "2026-10-15"], [3, "2026-11-20"]]},
+    {"codigo": "CTR-0051", "cliente": "João Ávila", "pasta": "Imobiliário",
+     "versoes": [[1, "2026-06-10"], [2, "2026-09-01"]]},
+    {"codigo": "CTR-0060", "cliente": "Beta Ltda", "pasta": "Empresarial",
+     "versoes": [[1, "2026-03-01"], [2, "2026-07-01"], [3, "2026-11-01"]]},
+    {"codigo": "CTR-0061", "cliente": "Beta Ltda", "pasta": "Empresarial",
+     "versoes": [[1, "2026-10-01"]]}
+  ],
+  "normas": [
+    {"nome": "Código Civil", "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm"},
+    {"nome": "Lei 8.245/91", "url": "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm"}
+  ]
+}
