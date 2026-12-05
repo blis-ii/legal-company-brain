@@ -1,0 +1,26 @@
+# Compose usado na EC2. Os caminhos são relativos à raiz do pacote que o publicar.sh monta.
+services:
+  backend:
+    build: ./backend
+    env_file: .env.aws
+    environment:
+      DB_PATH: /estado/blis.db
+      HF_HOME: /estado/hf          # cache do modelo de embedding sobrevive a reinícios
+    volumes:
+      - ./data:/data:ro            # RAIZ do app no container é "/", então data/ fica em /data
+      - estado:/estado
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    volumes:
+      - ./deploy/aws/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["80:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+
+volumes:
+  estado:
