@@ -36,24 +36,24 @@ def _pessoa(conn, nome):
 
 def test_sincronizar_eml(api):
     c, _ = api
-    r = c.post("/sincronizar?origem=eml")
+    r = c.post("/sincronizar?origem=eml&pessoa=1")
     assert r.status_code == 200
     assert r.json() == {"novas": 5, "ignoradas": 0, "sem_vinculo": 1, "suspeitas": 1}
-    assert c.post("/sincronizar?origem=eml").json()["novas"] == 0
+    assert c.post("/sincronizar?origem=eml&pessoa=1").json()["novas"] == 0
 
 
 def test_sincronizar_origem_invalida(api):
-    assert api[0].post("/sincronizar?origem=ftp").status_code == 422
+    assert api[0].post("/sincronizar?origem=ftp&pessoa=1").status_code == 422
 
 
 def test_sincronizar_imap_sem_configuracao(api, monkeypatch):
     monkeypatch.delenv("IMAP_HOST", raising=False)
-    assert api[0].post("/sincronizar?origem=imap").status_code == 503
+    assert api[0].post("/sincronizar?origem=imap&pessoa=1").status_code == 503
 
 
 def test_contexto(api):
     c, conn = api
-    c.post("/sincronizar?origem=eml")
+    c.post("/sincronizar?origem=eml&pessoa=1")
     r = c.get("/contexto", params={"contrato": "CTR-0042", "pessoa": _pessoa(conn, "Dra. Ana")})
     assert r.status_code == 200
     body = r.json()
@@ -74,7 +74,7 @@ def test_contexto_sem_acesso_e_inexistente(api):
 
 def test_revisao(api):
     c, conn = api
-    c.post("/sincronizar?origem=eml")
+    c.post("/sincronizar?origem=eml&pessoa=1")
     assert c.get("/revisao", params={"pessoa": _pessoa(conn, "Lucas")}).status_code == 403
     r = c.get("/revisao", params={"pessoa": _pessoa(conn, "Dra. Ana")})
     assert r.status_code == 200
@@ -83,7 +83,7 @@ def test_revisao(api):
 
 def test_confirmar_vinculo(api):
     c, conn = api
-    c.post("/sincronizar?origem=eml")
+    c.post("/sincronizar?origem=eml&pessoa=1")
     ana, lucas = _pessoa(conn, "Dra. Ana"), _pessoa(conn, "Lucas")
     (item,) = c.get("/revisao", params={"pessoa": ana}).json()
     vid = item["vinculo"]["id"]
@@ -122,7 +122,7 @@ def test_roteiro_demo(api, tmp_path):
 
     def chegar(nome):
         (tmp_path / nome).write_bytes((DEMO / nome).read_bytes())
-        return c.post("/sincronizar?origem=eml").json()
+        return c.post("/sincronizar?origem=eml&pessoa=1").json()
 
     def vigente():
         ctx = c.get("/contexto", params={"contrato": "CTR-0042", "pessoa": ana}).json()

@@ -1,8 +1,8 @@
-# Legal Company Brain
+# Spinal
 
-Projeto do hackathon **BLIS II** (engenharia de contexto para o Direito brasileiro).
+A espinha dorsal do conhecimento do escritório, feita no hackathon **BLIS II**: engenharia de contexto para o Direito brasileiro.
 
-O Legal Company Brain lê os e-mails de decisão de um escritório de advocacia, liga cada um ao cliente, ao contrato e à versão certos, e deixa uma IA responder perguntas **sempre citando a fonte**, respeitando quem pode ver cada pasta.
+O Spinal lê os e-mails de decisão de um escritório de advocacia, liga cada um ao cliente, ao contrato e à versão certos, e deixa uma IA responder perguntas **sempre citando a fonte**, respeitando quem pode ver cada pasta.
 
 Público-alvo: escritórios de médio a grande porte.
 
@@ -74,13 +74,14 @@ Tudo com dados **sintéticos** (`data/seed.json`).
 cd backend
 uvicorn app.main:app --reload
 # em outro terminal (ou pelo http://localhost:8000/docs):
-curl -X POST "http://localhost:8000/sincronizar?origem=eml"
+curl -X POST "http://localhost:8000/sessao" -H "Content-Type: application/json" -d '{"email":"ana@silva-adv.example"}'   # quem é, escritório e pastas
+curl -X POST "http://localhost:8000/sincronizar?origem=eml&pessoa=1"   # usa o escritório da Dra. Ana
 curl "http://localhost:8000/contexto?contrato=CTR-0042&pessoa=1"   # Dra. Ana: vê tudo
 curl "http://localhost:8000/contexto?contrato=CTR-0051&pessoa=2"   # Lucas: 403, sem acesso
 curl "http://localhost:8000/revisao?pessoa=1"                     # o que ficou sem vínculo
 ```
 
-**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap`.
+**Com Gmail:** preencha `IMAP_USER` e `IMAP_PASSWORD` no `.env` (senha de app de uma conta de teste), envie os e-mails de [`docs/emails-de-teste.md`](docs/emails-de-teste.md) e chame `POST /sincronizar?origem=imap&pessoa=1`. O escritório que filtra o assunto vem do banco, pela pessoa.
 
 | Rodada | E-mail | Esperado |
 |---|---|---|
