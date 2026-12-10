@@ -171,8 +171,8 @@ chore(git): hook pre-push que bloqueia push direto na main
 
 ## 10. Organização e `.github`
 
-- O repositório `blis-ii/.github` guarda os arquivos padrão de comunidade (ex.: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`) e pode guardar um template de PR padrão para a organização. Repositórios sem o arquivo próprio herdam o da organização.
-  - *Ação sugerida:* criar o `PULL_REQUEST_TEMPLATE.md` e o `SECURITY.md` nesse repositório.
+- O repositório `blis-ii/.github` já guarda os arquivos padrão da organização: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md` e os templates de issue (bug e feature). Repositórios sem o arquivo próprio herdam o da organização.
+- Esta convenção também está em `docs/convencoes-github.md` do repositório `.github`, e o `CONTRIBUTING.md` aponta para ela. Quando uma regra mudar, atualize as duas cópias no mesmo PR.
 - Permissão padrão de membros nos repositórios: **leitura** (`default_repository_permission = read`). Dar escrita só a quem precisa, por time ou por pessoa.
 - Criação de repositório: a organização hoje permite que membros criem repositórios (`members_can_create_repositories = true`). *Regra desejada:* criar só com aprovação do dono, para manter os nomes e a visibilidade sob controle.
 
