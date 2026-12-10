@@ -92,10 +92,39 @@ chore(git): hook pre-push que bloqueia push direto na main
 
 **Descrição**
 
-- Use o template `.github/PULL_REQUEST_TEMPLATE.md`. Ele pede:
-  - **O que muda** (1 a 3 linhas) e `Closes #<issue>`, quando houver issue.
-  - **Como testar** (passos que outra pessoa consegue repetir).
-  - **Checklist**: CI verde, sem dado real de cliente, sem chave de API, e fonte citada nas respostas da IA quando a mudança afeta a IA.
+- Use o template `.github/PULL_REQUEST_TEMPLATE.md`. A cópia da organização está no repositório `.github`, e este repositório usa a mesma. O template pede o tipo da mudança, o que muda, o porquê, como testar, o impacto e o checklist:
+
+```markdown
+## Tipo
+- [ ] feat: funcionalidade nova
+- [ ] fix: correção
+- [ ] docs: só documentação
+- [ ] chore, refactor, test ou ci
+
+## O que muda
+<!-- 1 a 3 linhas. Se houver issue, termine com Closes #<numero> -->
+
+Closes #
+
+## Por que
+<!-- Motivação, quando não for óbvia -->
+
+## Como testar
+<!-- Passos que outra pessoa consegue repetir -->
+- [ ]
+
+## Impacto
+- [ ] Muda endpoint ou contrato da API
+- [ ] Muda configuração ou variável de ambiente (descrever abaixo)
+- [ ] Afeta respostas da IA (a fonte de cada resposta continua sendo citada)
+
+## Checklist
+- [ ] Título no formato `tipo(escopo): descrição`
+- [ ] O CI está verde
+- [ ] Não incluí dados reais de clientes nem dados pessoais
+- [ ] Não incluí chaves de API, `.env` ou segredos
+- [ ] Os testes cobrem a mudança
+```
 
 **Regras de fluxo**
 
