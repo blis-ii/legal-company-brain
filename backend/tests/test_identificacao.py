@@ -21,6 +21,10 @@ def conn():
     return c
 
 
+def _escritorio(conn):
+    return conn.execute("SELECT id FROM tb_escritorios WHERE nome = ?", (E,)).fetchone()[0]
+
+
 def _m(corpo, assunto, mid="m1@x", thread=None):
     return MensagemBruta(
         message_id=mid,
@@ -35,11 +39,11 @@ def _m(corpo, assunto, mid="m1@x", thread=None):
 
 
 def _id(conn, m):
-    v = identificar(conn, m, parse_assunto(m.assunto, E))
+    v = identificar(conn, m, parse_assunto(m.assunto, E), _escritorio(conn))
     codigo = None
     if v.contrato_id is not None:
         codigo = conn.execute(
-            "SELECT codigo FROM contratos WHERE id = ?", (v.contrato_id,)
+            "SELECT codigo FROM tb_contratos WHERE id = ?", (v.contrato_id,)
         ).fetchone()[0]
     return v, (codigo, v.versao_citada, v.metodo, v.status)
 
@@ -74,7 +78,11 @@ def test_contrato_sem_versao_e_sugerido(conn):
 def test_thread_completa_a_regra(conn):
     original = _m("CTR-0042 v3 aprovado", f"{E} - Decisão - Maria Souza")
     mid = salvar_mensagem(
-        conn, original, ResultadoSanitizacao(original.corpo_texto, False, False), "decisao"
+        conn,
+        original,
+        ResultadoSanitizacao(original.corpo_texto, False, False),
+        "decisao",
+        escritorio_id=_escritorio(conn),
     )
     v, _ = _id(conn, original)
     salvar_vinculo(conn, mid, v)
@@ -85,7 +93,11 @@ def test_thread_completa_a_regra(conn):
 def test_so_thread(conn):
     original = _m("CTR-0042 v3 aprovado", f"{E} - Decisão - Maria Souza")
     mid = salvar_mensagem(
-        conn, original, ResultadoSanitizacao(original.corpo_texto, False, False), "decisao"
+        conn,
+        original,
+        ResultadoSanitizacao(original.corpo_texto, False, False),
+        "decisao",
+        escritorio_id=_escritorio(conn),
     )
     salvar_vinculo(conn, mid, _id(conn, original)[0])
     resposta = _m("ok, obrigado", "Assunto qualquer", mid="m2@x", thread="m1@x")
@@ -111,4 +123,5 @@ def test_assunto_decisao_desempata():
 
 def test_versao_inexistente_nao_e_confirmada(conn):
     v, r = _id(conn, _m("Aprovado na v9", f"{E} - Decisão - Maria Souza"))
-    assert r == ("CTR-0042", 9, "regra", "sugerido") and v.confianca == 0.5
+    assert r == ("CTR-0042", None, "regra", "sugerido") and v.confianca == 0.5
+    assert "v9" in v.trecho

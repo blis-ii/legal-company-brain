@@ -24,7 +24,7 @@ def api():
 
 def test_ids_das_pessoas_da_demo_nao_mudam(api):
     _, conn = api
-    nomes = [r[0] for r in conn.execute("SELECT nome FROM pessoas ORDER BY id")]
+    nomes = [r[0] for r in conn.execute("SELECT nome FROM tb_pessoas ORDER BY id")]
     assert nomes == ["Dra. Ana", "Lucas", "Helena Lins", "Paulo Moraes", "Rafa"]
 
 
@@ -38,7 +38,7 @@ def test_escritorio_vem_do_dominio_do_email(api):
 def test_sistema(api):
     c, conn = api
     assert c.get("/sistema").json() == {"nome": "Spinal"}
-    conn.execute("UPDATE configuracao SET valor = 'Spinal Pro' WHERE chave = 'sistema_nome'")
+    conn.execute("UPDATE tb_configuracao SET valor = 'Spinal Pro' WHERE chave = 'sistema_nome'")
     assert c.get("/sistema").json() == {"nome": "Spinal Pro"}  # sem reiniciar a API
 
 
@@ -61,7 +61,7 @@ def test_sessao_por_email(api):
 def test_sessao_reflete_troca_de_nome_no_banco(api):
     c, conn = api
     conn.execute(
-        "UPDATE escritorios SET nome = 'LINS MORAES ADVOGADOS' WHERE nome = 'LINS & MORAES'"
+        "UPDATE tb_escritorios SET nome = 'LINS MORAES ADVOGADOS' WHERE nome = 'LINS & MORAES'"
     )
     r = c.post("/sessao", json={"email": "rafa@linsmoraes.example"})
     assert r.json()["escritorio"] == "LINS MORAES ADVOGADOS"
@@ -90,7 +90,7 @@ def test_sincronizar_de_outro_escritorio_nao_le_o_assunto(api):
 
 def _assuntos_lidos(conn) -> int:
     return conn.execute(
-        "SELECT COUNT(*) FROM mensagens WHERE assunto_cliente IS NOT NULL"
+        "SELECT COUNT(*) FROM tb_mensagens WHERE assunto_cliente IS NOT NULL"
     ).fetchone()[0]
 
 
@@ -107,7 +107,7 @@ def test_sincronizar_exige_login(api):
 def test_sincronizar_pessoa_sem_escritorio(api):
     c, conn = api
     conn.execute(
-        "INSERT INTO pessoas (nome, email, papel) VALUES ('Avulso', 'a@b.example', 'admin')"
+        "INSERT INTO tb_pessoas (nome, email, papel) VALUES ('Avulso', 'a@b.example', 'admin')"
     )
-    pid = conn.execute("SELECT id FROM pessoas WHERE email = 'a@b.example'").fetchone()[0]
+    pid = conn.execute("SELECT id FROM tb_pessoas WHERE email = 'a@b.example'").fetchone()[0]
     assert c.post("/sincronizar?origem=eml", headers=entrar(c, conn, pid)).status_code == 409

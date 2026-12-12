@@ -19,10 +19,15 @@ def conn():
     return c
 
 
+def _escritorio(conn, nome=E):
+    return conn.execute("SELECT id FROM tb_escritorios WHERE nome = ?", (nome,)).fetchone()[0]
+
+
 def _vinculo_de(conn, message_id):
     return conn.execute(
-        "SELECT v.*, c.codigo FROM vinculos v JOIN mensagens m ON m.id = v.mensagem_id"
-        " LEFT JOIN contratos c ON c.id = v.contrato_id WHERE m.message_id = ?"
+        "SELECT v.*, c.codigo FROM tb_vinculos v"
+        " JOIN tb_mensagens m ON m.id = v.mensagem_id"
+        " LEFT JOIN tb_contratos c ON c.id = v.contrato_id WHERE m.message_id = ?"
         " ORDER BY v.id DESC LIMIT 1",
         (message_id,),
     ).fetchone()
@@ -40,8 +45,8 @@ def test_ingerir_fixtures(conn):
     )
     v = _vinculo_de(conn, "m5@silva-adv.example")
     assert (v["codigo"], v["versao_citada"]) == ("CTR-0051", 1)
-    assert conn.execute("SELECT COUNT(*) FROM anexos_meta").fetchone()[0] == 1
-    refs = conn.execute("SELECT COUNT(*) FROM referencias_lei").fetchone()[0]
+    assert conn.execute("SELECT COUNT(*) FROM tb_anexos_meta").fetchone()[0] == 1
+    refs = conn.execute("SELECT COUNT(*) FROM tb_referencias_lei").fetchone()[0]
     assert refs == 0
 
 
@@ -57,9 +62,9 @@ def test_resposta_antes_da_original_na_lista_ainda_usa_a_thread(conn):
 
 def test_reingerir_e_idempotente_e_mantem_confirmacao_manual(conn):
     ingerir(conn, ler_pasta_eml(F), E)
-    m2 = conn.execute("SELECT id FROM mensagens WHERE message_id = 'm2@silva-adv.example'")
-    ctr = conn.execute("SELECT id FROM contratos WHERE codigo = 'CTR-0042'").fetchone()[0]
-    ana = conn.execute("SELECT id FROM pessoas WHERE nome = 'Dra. Ana'").fetchone()[0]
+    m2 = conn.execute("SELECT id FROM tb_mensagens WHERE message_id = 'm2@silva-adv.example'")
+    ctr = conn.execute("SELECT id FROM tb_contratos WHERE codigo = 'CTR-0042'").fetchone()[0]
+    ana = conn.execute("SELECT id FROM tb_pessoas WHERE nome = 'Dra. Ana'").fetchone()[0]
     manual = salvar_vinculo(
         conn,
         m2.fetchone()[0],
@@ -68,8 +73,9 @@ def test_reingerir_e_idempotente_e_mantem_confirmacao_manual(conn):
     )
     r = ingerir(conn, ler_pasta_eml(F), E)
     assert r == Resumo(novas=0, ignoradas=5, sem_vinculo=0, suspeitas=0)
-    assert conn.execute("SELECT COUNT(*) FROM mensagens").fetchone()[0] == 5
-    assert vinculo_vigente_da_thread(conn, "m1@silva-adv.example")["id"] == manual
+    assert conn.execute("SELECT COUNT(*) FROM tb_mensagens").fetchone()[0] == 5
+    vigente = vinculo_vigente_da_thread(conn, "m1@silva-adv.example", _escritorio(conn))
+    assert vigente["id"] == manual
 
 
 def test_extrai_referencias_de_lei(conn):
@@ -78,14 +84,14 @@ def test_extrai_referencias_de_lei(conn):
     m = ler_eml(F / "simples.eml")
     m.corpo_texto += " Com base no art. 413 do Código Civil."
     ingerir(conn, [m], E)
-    row = conn.execute("SELECT artigo FROM referencias_lei").fetchone()
+    row = conn.execute("SELECT artigo FROM tb_referencias_lei").fetchone()
     assert row["artigo"] == "413"
 
 
 def test_natureza_e_assunto_gravados(conn):
     ingerir(conn, ler_pasta_eml(F), E)
     row = conn.execute(
-        "SELECT natureza, assunto_tipo, assunto_cliente FROM mensagens"
+        "SELECT natureza, assunto_tipo, assunto_cliente FROM tb_mensagens"
         " WHERE message_id = 'm1@silva-adv.example'"
     ).fetchone()
     assert tuple(row) == ("decisao", "decisao", "Maria Souza")

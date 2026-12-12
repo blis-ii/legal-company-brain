@@ -11,7 +11,10 @@ def test_simples():
     assert m.thread_id == "m1@silva-adv.example" and m.in_reply_to is None
     assert m.assunto.startswith("SILVA ADVOGADOS") and m.anexos == []
     assert m.remetente == "ana@silva-adv.example"
-    assert m.destinatarios == ["equipe@silva-adv.example", "lucas@silva-adv.example"]
+    assert [(d.email, d.nome, d.tipo, d.ordem) for d in m.destinatarios] == [
+        ("equipe@silva-adv.example", "", "to", 0),
+        ("lucas@silva-adv.example", "Lucas", "to", 1),
+    ]
     assert "CTR-0042 v3" in m.corpo_texto
     assert m.data.isoformat() == "2026-12-04T10:00:00-03:00"
 
@@ -43,3 +46,17 @@ def test_thread_id_de_resposta():
 def test_ler_pasta_ordenada_por_nome():
     nomes = [m.message_id for m in ler_pasta_eml(F)]
     assert nomes == [f"m{i}@silva-adv.example" for i in (3, 5, 2, 1, 4)]
+
+
+def test_destinatarios_cc_com_virgula_e_ordem():
+    from app.ingestao.leitor_eml import mensagem_de_bytes
+
+    m = mensagem_de_bytes(
+        b"From: a@x\r\nTo: Ana <ana@x>, B <b@x>\r\nCc: C <c@x>\r\n"
+        b"Subject: x\r\nMessage-ID: <d@x>\r\n\r\ncorpo"
+    )
+    assert [(d.email, d.nome, d.tipo, d.ordem) for d in m.destinatarios] == [
+        ("ana@x", "Ana", "to", 0),
+        ("b@x", "B", "to", 1),
+        ("c@x", "C", "cc", 2),
+    ]

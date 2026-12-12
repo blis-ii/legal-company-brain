@@ -13,13 +13,23 @@ class AnexoMeta:
     tamanho_bytes: int
 
 
+@dataclass(frozen=True)
+class Destinatario:
+    """Destinatário preservado: e-mail, nome de exibição, To/Cc e ordem."""
+
+    email: str
+    nome: str
+    tipo: str
+    ordem: int
+
+
 @dataclass
 class MensagemBruta:
     message_id: str
     thread_id: str
     in_reply_to: str | None
     remetente: str
-    destinatarios: list[str]
+    destinatarios: list[Destinatario]
     data: datetime
     assunto: str
     corpo_texto: str

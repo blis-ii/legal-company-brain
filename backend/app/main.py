@@ -32,7 +32,7 @@ SEED = RAIZ / "data" / "seed.json"
 
 def abrir_banco() -> sqlite3.Connection:
     conn = db.conectar(os.environ.get("DB_PATH", "blis.db"))
-    vazio = conn.execute("SELECT COUNT(*) FROM pessoas").fetchone()[0] == 0
+    vazio = conn.execute("SELECT COUNT(*) FROM tb_pessoas").fetchone()[0] == 0
     if vazio and SEED.exists():
         db.carregar_seed(conn, SEED)
     return conn
@@ -368,18 +368,33 @@ def confirmar_vinculo(
     vinculo_id: int, corpo: Confirmacao, pessoa: PessoaLogada, conn: Conn
 ) -> dict:
     """Cria um vínculo novo (manual, confirmado) na mesma mensagem. Nada é sobrescrito."""
-    atual = conn.execute("SELECT * FROM vinculos WHERE id = ?", (vinculo_id,)).fetchone()
+    atual = db.vinculo_base_por_id(conn, vinculo_id)
     if atual is None:
         raise HTTPException(404, "vínculo não encontrado")
+    escritorio_id = db.escritorio_por_nome(conn, db.escritorio_da_pessoa(conn, pessoa))
     contrato_id = atual["contrato_id"]
     if corpo.contrato:
-        c = db.contrato_por_codigo(conn, corpo.contrato)
+        c = db.contrato_por_codigo(
+            conn, corpo.contrato, escritorio_id["id"] if escritorio_id else None
+        )
         if c is None:
             raise HTTPException(404, "contrato não encontrado")
         contrato_id = c["id"]
     versao = corpo.versao or atual["versao_citada"]
     if contrato_id is None or versao is None or versao < 1:
         raise HTTPException(422, "informe contrato e versão para confirmar")
+    if not db.versao_existe(conn, contrato_id, versao):
+        raise HTTPException(422, "versão inexistente para este contrato")
+    dono = conn.execute(
+        "SELECT escritorio_id FROM tb_contratos WHERE id = ?", (contrato_id,)
+    ).fetchone()
+    if dono is None or escritorio_id is None or dono["escritorio_id"] != escritorio_id["id"]:
+        raise HTTPException(404, "contrato não encontrado")
+    mensagem = conn.execute(
+        "SELECT escritorio_id FROM tb_mensagens WHERE id = ?", (atual["mensagem_id"],)
+    ).fetchone()
+    if mensagem is None or mensagem["escritorio_id"] != escritorio_id["id"]:
+        raise HTTPException(404, "vínculo não encontrado")
     if not db.pode_ver_contrato(conn, pessoa, contrato_id):
         raise HTTPException(403, "sem acesso a este contrato")
     novo = VinculoNovo(contrato_id, versao, "manual", 1.0, atual["trecho"], "confirmado")

@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de qualquer tarefa. Ele diz o que é o projeto, o que já existe, o que foi decidido e qual é o próximo passo. **Atualize a seção "Estado atual" ao terminar uma etapa.**
 >
-> Última atualização: 05/12/2026, noite (PRs #17 das citações, #18 da busca híbrida e #19/#21 do README já na `main`).
+> Última atualização: 10/12/2026 (schema normalizado `tb_`/`idx_`, seed como fonte e recriação sem migrador; PRs #17 das citações, #18 da busca híbrida e #19/#21 do README já na `main`).
 
 ## 1. O projeto em uma frase
 
@@ -50,12 +50,14 @@ A visão de produto (vigência do conhecimento jurídico: "isso ainda é verdade
 
 **Próximo passo:** o dono abre os PRs, nesta ordem: `feat/login-escritorio` → `feat/cerebro-mcp` → `feat/central` → `feat/deploy-aws`; republicar a EC2 depois do merge; ajustar o frontend (PR #15) ao login; etapa 6. A API não lê o `.env` sozinha: carregue com `set -a; . ./.env; set +a` antes do `scripts/preparar_demo.sh`.
 
+**Schema do banco (SQLite da demo):** normalizado até 5FN com prefixos `tb_` (tabelas), `idx_` (índices), `vw_` (views) e constraints/triggers nomeadas (`pk_`, `fk_`, `uq_`, `ck_`, `tr_`). Exemplos: `tb_pessoas`, `tb_pastas`, `tb_pessoa_pasta`, `tb_contratos`, `tb_contrato_versoes`, `tb_mensagens`, `tb_vinculos`, `tb_sessoes`. **`data/seed.json` é a fonte**: o banco é **recriado a partir do seed**, sem migrador. Um `blis.db` no formato antigo (`pessoas`, `pastas`, `acessos`, ...) não é migrado: `conectar` recusa com `RuntimeError` e a base deve ser recriada (apague o `.db` e suba a API/rode o seed de novo). Invariantes validadas em `backend/tests/test_schema_normalizado.py` (nomes padronizados, contagens/IDs do seed, idempotência, versão vigente derivada de `tb_contrato_versoes`, escritório por domínio do e-mail).
+
 ### O que existe em `feat/ingestao` (backend, Python 3.12 + FastAPI + SQLite)
 
 ```
 backend/app/
   main.py               API: /health, /sistema, /sessao {email} → token; com Bearer: /ask {question}, /central/*, /sincronizar, /contexto, /revisao, /vinculos/{id}/confirmar
-  db.py, schema.sql     banco SQLite, seed, consultas com acesso por pasta
+  db.py, schema.sql     banco SQLite normalizado (tb_/idx_/vw_), seed.json como fonte, consultas com acesso por pasta
   ingestao/
     assunto.py          lê o assunto "ESCRITÓRIO - TEMA - CLIENTE" (ignora Re:/Fwd:/ENC:)
     sanitizacao.py      limpa o texto, limita a 50 KB, detecta injeção, HTML → texto
@@ -96,7 +98,8 @@ Specs e planos já executados: `docs/superpowers/specs/2026-12-05-fontes-e-inges
 | 05/12 | Banco para escritórios maiores: **PostgreSQL (Neon)**, schema `fontes.*` que o colega já portou. A demo segue no SQLite. |
 | 05/12 | Perguntas da demo = as 25 de `data/spinal/gabarito_perguntas.json` (roteiro ao vivo de 6 no spec, §2); o placar entra no pitch. |
 | 05/12 | Vigência vem da **regra** (`grade.json`), nunca do LLM. Pastas: `ALFA`, `BETA`, `GAMA` (por cliente) e `ESCRITORIO` (playbook e normas). |
-| 05/12 | O projeto se chama **Spinal**. O nome do sistema (`configuracao.sistema_nome`) e o do escritório (`escritorios`, pelo domínio do e-mail no `POST /sessao`) vêm do **banco a cada requisição**: nada de `.env` nem de reiniciar a API. O login identifica; o acesso continua só por pasta. |
+| 05/12 | O projeto se chama **Spinal**. O nome do sistema (`tb_configuracao.sistema_nome`) e o do escritório (`tb_escritorios`, pelo domínio do e-mail no `POST /sessao`) vêm do **banco a cada requisição**: nada de `.env` nem de reiniciar a API. O login identifica; o acesso continua só por pasta. |
+| 10/12 | Schema SQLite normalizado com `tb_`, `idx_`, `vw_` e constraints/triggers nomeadas. **`data/seed.json` é a fonte e o banco é recriado, sem migrador**: base antiga (`pessoas`, `pastas`, `acessos`) é recusada por `conectar`; apague o `.db` e recrie pelo seed. |
 
 ### Pendente de decisão
 - Resolvido: `feat/ingestao` entrou na `main` (PR #14) e a busca por pasta do colega entrou na `feat/context-engine` dele (PR #15 do `context-engine`).
@@ -125,6 +128,8 @@ uvicorn app.main:app --reload                           # http://localhost:8000/
 ```
 
 Demo sem Gmail: login em `POST /sessao {email}` (devolve `token`); com `Authorization: Bearer <token>`: `POST /sincronizar?origem=eml`, `GET /contexto?contrato=CTR-0042` (Dra. Ana, vê tudo) e `GET /contexto?contrato=CTR-0051` (Lucas, 403). Roteiro completo no `README.md`.
+
+Se existir um `blis.db` de antes do schema `tb_`, **recrie o banco**: apague o arquivo e deixe a API recriar a partir de `data/seed.json` (não há migração automática). Os testes usam banco em memória (`:memory:`) sempre recriado pelo seed.
 
 ## 8. Regras de trabalho
 

@@ -110,8 +110,10 @@ def test_sem_login(api):
 
 def test_sem_pasta_nao_ve_nada(api):
     c, conn = api
-    conn.execute("INSERT INTO pessoas (nome, email, papel) VALUES ('Nova', 'n@x.example', 'admin')")
-    pid = conn.execute("SELECT id FROM pessoas WHERE email = 'n@x.example'").fetchone()[0]
+    conn.execute(
+        "INSERT INTO tb_pessoas (nome, email, papel) VALUES ('Nova', 'n@x.example', 'admin')"
+    )
+    pid = conn.execute("SELECT id FROM tb_pessoas WHERE email = 'n@x.example'").fetchone()[0]
     r = _get(api, "/central/resumo", pid)
     assert r["pontos"]["total"] == 0 and r["posicoes_desatualizadas"] == []
     assert _get(api, "/central/alertas", pid) == []

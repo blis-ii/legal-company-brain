@@ -10,7 +10,7 @@ from email.utils import getaddresses, parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from app.ingestao.modelos import AnexoMeta, MensagemBruta
+from app.ingestao.modelos import AnexoMeta, Destinatario, MensagemBruta
 from app.ingestao.sanitizacao import html_para_texto
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -62,7 +62,15 @@ def mensagem_de_bytes(raw: bytes, fonte: str = "gmail") -> MensagemBruta:
     refs = _ids(msg.get("References"))
     thread_id = (refs or respondendo or [message_id])[0]
     remetentes = getaddresses([str(msg.get("From", ""))])
-    destinos = getaddresses([str(v) for k in ("To", "Cc") for v in msg.get_all(k, [])])
+    destinos = []
+    ordem = 0
+    for tipo, cabecalho in (("to", "To"), ("cc", "Cc")):
+        for nome, endereco in getaddresses([str(v) for v in msg.get_all(cabecalho, [])]):
+            if endereco:
+                destinos.append(
+                    Destinatario(email=endereco.lower(), nome=nome, tipo=tipo, ordem=ordem)
+                )
+                ordem += 1
     anexos = [
         AnexoMeta(
             nome=p.get_filename() or "sem_nome",
@@ -76,7 +84,7 @@ def mensagem_de_bytes(raw: bytes, fonte: str = "gmail") -> MensagemBruta:
         thread_id=thread_id,
         in_reply_to=respondendo[0] if respondendo else None,
         remetente=(remetentes[0][1] if remetentes else "").lower(),
-        destinatarios=[e.lower() for _, e in destinos if e],
+        destinatarios=destinos,
         data=_data(msg.get("Date")),
         assunto=str(msg.get("Subject", "")).strip(),
         corpo_texto=_corpo(msg),

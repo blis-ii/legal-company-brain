@@ -32,7 +32,7 @@ def api():
 
 
 def _pessoa(conn, nome):
-    return conn.execute("SELECT id FROM pessoas WHERE nome = ?", (nome,)).fetchone()[0]
+    return conn.execute("SELECT id FROM tb_pessoas WHERE nome = ?", (nome,)).fetchone()[0]
 
 
 def test_sincronizar_eml(api):

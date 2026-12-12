@@ -27,7 +27,7 @@ def grade() -> dict:
 
 
 def _helena(conn) -> int:
-    return conn.execute("SELECT id FROM pessoas WHERE nome = 'Helena Lins'").fetchone()[0]
+    return conn.execute("SELECT id FROM tb_pessoas WHERE nome = 'Helena Lins'").fetchone()[0]
 
 
 C4 = Trecho("C4", "contrato", "ALFA", "C4 · DataGuard", "cl. 8.3", "", "", "10 dias úteis.", 0.9)
