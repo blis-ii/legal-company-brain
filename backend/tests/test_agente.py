@@ -25,7 +25,7 @@ def grade() -> dict:
 
 
 def _helena(conn) -> int:
-    return conn.execute("SELECT id FROM pessoas WHERE nome = 'Helena Lins'").fetchone()[0]
+    return conn.execute("SELECT id FROM tb_pessoas WHERE nome = 'Helena Lins'").fetchone()[0]
 
 
 C4 = Trecho(
@@ -164,7 +164,7 @@ def test_source_traz_id_do_documento(conn, grade):
 
 
 def test_rafa_e_a_beta_ponta_a_ponta(conn, grade):
-    rafa = conn.execute("SELECT id FROM pessoas WHERE nome = 'Rafa'").fetchone()[0]
+    rafa = conn.execute("SELECT id FROM tb_pessoas WHERE nome = 'Rafa'").fetchone()[0]
     c6 = Trecho(
         "C6",
         "contrato",

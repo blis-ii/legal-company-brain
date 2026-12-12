@@ -12,15 +12,14 @@ const SIZES = {
 };
 
 export function SpinalMark({ tone = 'dark', className = '' }: { tone?: 'dark' | 'light'; className?: string }) {
-  const tile = tone === 'dark' ? '#0A192F' : '#FFFFFF';
-  const bar = tone === 'dark' ? '#FFFFFF' : '#0A192F';
+  const tile = tone === 'dark' ? '#0F0F0F' : '#F6F6F6';
+  const bar = tone === 'dark' ? '#F6F6F6' : '#0F0F0F';
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="9" fill={tile} />
-      <path d="M16 6.5v19" stroke={bar} strokeOpacity="0.28" strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="10" y="8" width="12" height="3.6" rx="1.8" fill={bar} />
-      <rect x="7.5" y="14.2" width="17" height="3.6" rx="1.8" fill="#60A5FA" />
-      <rect x="10" y="20.4" width="12" height="3.6" rx="1.8" fill={bar} />
+      <rect width="32" height="32" fill={tile} />
+      <rect x="10" y="7" width="12" height="3" fill={bar} />
+      <rect x="7" y="14.5" width="18" height="3" fill={bar} />
+      <rect x="10" y="22" width="12" height="3" fill={bar} fillOpacity="0.45" />
     </svg>
   );
 }
@@ -32,8 +31,8 @@ export function SpinalLogo({ tone = 'dark', size = 'md', showWordmark = true, cl
       <SpinalMark tone={tone} className={`${s.mark} shrink-0`} />
       {showWordmark && (
         <span
-          className={`font-editorial font-semibold tracking-[-0.01em] leading-none ${s.word} ${
-            tone === 'dark' ? 'text-[#0A192F]' : 'text-white'
+          className={`font-sans font-medium tracking-[-0.02em] leading-none ${s.word} ${
+            tone === 'dark' ? 'text-[#0F0F0F]' : 'text-[#F6F6F6]'
           }`}
         >
           Spinal

@@ -98,7 +98,7 @@ Guardrails: a caixa é aberta em somente leitura, só e-mails com assunto `ESCRI
 
 - `POST /sessao {"email"}` devolve `token`, pessoa, escritório, nome do sistema e pastas. Demo: **sem senha**, só identifica.
 - Todas as rotas com dados exigem `Authorization: Bearer <token>`; a pessoa vem do token, nunca de parâmetro. Sem token: 401.
-- O acesso continua por pasta. O nome do sistema (`configuracao`) e o do escritório (`escritorios`, pelo domínio do e-mail) são lidos do banco a cada requisição.
+- O acesso continua por pasta. O nome do sistema (`tb_configuracao`) e o do escritório (`tb_escritorios`, pelo domínio do e-mail) são lidos do banco a cada requisição.
 - Central (Ato 4 do pitch), tudo pela regra determinística, sem IA: `GET /central/resumo`, `/central/alertas`, `/central/excecoes` e `/central/trilha/{alteracao}` (ex.: `A-L14905`).
 
 ## Demo: etapas 3 a 5 (conhecimento, contexto e agente)
@@ -122,7 +122,7 @@ curl -s localhost:8000/ask -H 'content-type: application/json' -H "Authorization
 Pessoas (login pelo e-mail): Helena Lins e Paulo Moraes veem todas as pastas; Rafa (`rafa@linsmoraes.example`), estagiário, só `ALFA` e `ESCRITORIO`.
 
 - O Qdrant em arquivo (`.data/qdrant`) aceita um processo por vez: para reindexar, pare a API e rode `scripts/preparar_demo.sh` de novo (ou use um Qdrant servidor). Com a pasta travada, o `/ask` se abstém em vez de falhar.
-- Se você já tinha um `blis.db`, apague-o (o seed só é carregado em banco vazio).
+- O banco SQLite usa o schema normalizado (`tb_`, `idx_`, `vw_`) e **`data/seed.json` é a fonte: a base é recriada, sem migrador**. Se você já tinha um `blis.db` no formato antigo (`pessoas`, `pastas`, `acessos`), apague-o e suba a API de novo — o seed recria tudo; `conectar` recusa o formato antigo com erro em vez de migrar.
 - Placar das 25 perguntas: `cd backend && python -m app.avaliacao --url http://localhost:8000 --email helena.lins@linsmoraes.example`. Em `mock`: 19/21 fontes certas e 0/2 abstenções ([`docs/placar-mock.md`](docs/placar-mock.md)). Com DeepSeek: 14/21 fontes certas e 2/2 abstenções; com a busca híbrida (PR #18), 18/21 e 2/2. Quando a busca não acha o trecho, o agente se abstém em vez de inventar.
 
 ## Bedrock e o agente como cérebro do Claude Code (MCP)

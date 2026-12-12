@@ -28,15 +28,22 @@ def _trecho(texto: str, alvo: re.Match | None, padrao: str) -> str:
 
 
 def identificar(
-    conn: sqlite3.Connection, m: MensagemBruta, assunto: AssuntoParseado | None
+    conn: sqlite3.Connection,
+    m: MensagemBruta,
+    assunto: AssuntoParseado | None,
+    escritorio_id: int | None,
 ) -> VinculoNovo:
     corpo = m.corpo_texto
-    candidatos = db.contratos_do_cliente(conn, normalizar_nome(assunto.cliente)) if assunto else []
+    candidatos = (
+        db.contratos_do_cliente(conn, normalizar_nome(assunto.cliente), escritorio_id)
+        if assunto
+        else []
+    )
 
     contrato_id: int | None = None
     alvo: re.Match | None = None
     for cod in _CODIGO.finditer(corpo):
-        c = db.contrato_por_codigo(conn, cod[0])
+        c = db.contrato_por_codigo(conn, cod[0], escritorio_id)
         if c is not None:
             contrato_id, alvo = c["id"], cod
             break
@@ -52,7 +59,7 @@ def identificar(
     pela_thread = False
     thread_confirmada = True
     if contrato_id is None or versao is None:
-        t = db.vinculo_vigente_da_thread(conn, m.thread_id)
+        t = db.vinculo_vigente_da_thread(conn, m.thread_id, escritorio_id)
         if t is not None and (contrato_id is None or t["contrato_id"] == contrato_id):
             if contrato_id is None and t["contrato_id"] is not None:
                 contrato_id, pela_thread = t["contrato_id"], True
@@ -63,18 +70,30 @@ def identificar(
     metodo = (
         "regra+thread" if pela_regra and pela_thread else ("thread" if pela_thread else "regra")
     )
-    # Uma versão que o contrato não tem nunca é confirmada: vira sugestão para revisão.
+    # A FK composta exige versão existente. Se não existe, preserva o contrato e
+    # manda para revisão com a versão nula; o trecho original fica no vínculo.
     existe = (
         contrato_id is not None
         and versao is not None
         and db.versao_existe(conn, contrato_id, versao)
     )
-    if existe and (not pela_thread or thread_confirmada):
+    if contrato_id is None:
+        versao_valida = versao is not None and any(
+            db.versao_existe(conn, c["id"], versao) for c in candidatos
+        )
+        if candidatos and versao_valida:
+            status, confianca = "sugerido", 0.5
+        else:
+            status, confianca = "sem_vinculo", 0.0
+            versao = None
+    elif existe and (not pela_thread or thread_confirmada):
         status, confianca = "confirmado", 1.0
-    elif contrato_id is not None or versao is not None:
+    elif versao is not None:
         status, confianca = "sugerido", 0.5
+        if not existe:
+            versao = None
     else:
-        status, confianca = "sem_vinculo", 0.0
+        status, confianca = "sugerido", 0.5
 
     return VinculoNovo(
         contrato_id=contrato_id,

@@ -25,7 +25,7 @@ def grade() -> dict:
 
 
 def _pessoa(conn, nome: str) -> int:
-    return conn.execute("SELECT id FROM pessoas WHERE nome = ?", (nome,)).fetchone()[0]
+    return conn.execute("SELECT id FROM tb_pessoas WHERE nome = ?", (nome,)).fetchone()[0]
 
 
 def _t(doc_id: str, tipo: str, pasta: str, contrato: str = "") -> Trecho:
@@ -95,12 +95,12 @@ def test_fato_da_posicao(conn, grade):
 
 def test_fato_de_contrato_proibido_nao_entra(conn, grade):
     conn.execute(
-        "INSERT INTO pessoas (nome, email, papel)"
+        "INSERT INTO tb_pessoas (nome, email, papel)"
         " VALUES ('Só Beta', 'beta@x.example', 'estagiario')"
     )
     pid = _pessoa(conn, "Só Beta")
-    beta = conn.execute("SELECT id FROM pastas WHERE nome = 'BETA'").fetchone()[0]
-    conn.execute("INSERT INTO acessos (pessoa_id, pasta_id) VALUES (?, ?)", (pid, beta))
+    beta = conn.execute("SELECT id FROM tb_pastas WHERE nome = 'BETA'").fetchone()[0]
+    conn.execute("INSERT INTO tb_pessoa_pasta (pessoa_id, pasta_id) VALUES (?, ?)", (pid, beta))
     b = Falso(_t("C2", "contrato", "ALFA", "C2"), _t("email_04_E4", "email", "BETA"))
     ctx = montar_contexto(conn, b, grade, "teto", pid)
     assert [t.doc_id for t in ctx.trechos] == ["email_04_E4"]
